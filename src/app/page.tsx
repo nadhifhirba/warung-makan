@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowUpDown, Flame, Search, Sparkles, Star, ThumbsUp,
+  ArrowUpDown, ChefHat, Flame, Search, Sparkles, Star, ThumbsUp,
   MapPin, Clock, Award,
 } from "lucide-react";
 
@@ -120,7 +120,7 @@ export default function HomePage() {
 
     if (activeFeelings.length > 0) {
       filtered = filtered.filter((p) =>
-        activeFeelings.some((f) => tagMatches(p.tags ?? [], f))
+        activeFeelings.some((f) => tagMatches(p.tags ?? [], [f]))
       );
     }
 
@@ -132,7 +132,7 @@ export default function HomePage() {
 
     const sorted = [...filtered];
     if (sortKey === "rating") sorted.sort((a, b) => b.rating - a.rating);
-    if (sortKey === "newest") sorted.sort((a, b) => b.createdAt - a.createdAt);
+    if (sortKey === "newest") sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     if (sortKey === "votes") sorted.sort((a, b) => (votes[b.id] ?? 0) - (votes[a.id] ?? 0));
 
     return sorted;
@@ -180,15 +180,18 @@ export default function HomePage() {
             Feeling hari ini
           </p>
           <div className="flex flex-wrap gap-2">
-            {FEELING_PRESETS.map((f) => (
+            {FEELING_PRESETS.map((f) => {
+              const key = f.label.toLowerCase().replace(/\s+/g, '-');
+              return (
               <button
-                key={f.key}
-                onClick={() => setActiveFeelings((prev) => toggleValue(prev, f.key))}
-                className={`feeling-pill ${activeFeelings.includes(f.key) ? "active" : ""}`}
+                key={key}
+                onClick={() => setActiveFeelings((prev) => toggleValue(prev, f.tags[0]))}
+                className={`feeling-pill ${activeFeelings.includes(f.tags[0]) ? "active" : ""}`}
               >
                 {f.label}
               </button>
-            ))}
+            );
+            })}
           </div>
         </div>
       </section>

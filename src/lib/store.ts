@@ -10,6 +10,7 @@ export type Place = {
   name: string;
   description: string;
   tags: string[];
+  area?: string;
   address: string;
   lat: number;
   lng: number;
