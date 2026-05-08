@@ -38,10 +38,10 @@ const navItems = [
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body className={`${cormorant.variable} ${proza.variable}`}>
+      <body className={`${cormorant.variable} ${proza.variable} bg-[#0E0C0A] text-[#F0EBE0] antialiased`}>
         <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-12 pt-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <header className="sticky top-3 z-40 mb-8 rounded-2xl border border-[#E8E0D5] bg-white/90 px-5 py-3 shadow-sm backdrop-blur-xl">
+          <header className="sticky top-3 z-40 mb-8 rounded-2xl border border-[#2A2420] bg-[#181410]/90 px-5 py-3 backdrop-blur-xl">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Link href="/" className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C62828] text-white shadow-sm">
@@ -49,12 +49,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 </span>
                 <div>
                   <h1
-                    className="text-xl font-bold leading-none tracking-tight text-[#2D2D2D]"
+                    className="text-xl font-bold leading-none tracking-tight text-[#F0EBE0]"
                     style={{ fontFamily: "var(--font-cormorant)" }}
                   >
                     Warung Makan
                   </h1>
-                  <p className="text-[11px] text-[#A3A0A0] uppercase tracking-[0.15em]">
+                  <p className="text-[11px] text-[#8A8070] uppercase tracking-[0.15em]">
                     Discover by feeling
                   </p>
                 </div>
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center justify-center gap-2 rounded-full border border-[#E8E0D5] px-4 py-2 text-sm font-medium text-[#6B6B6B] transition-all hover:border-[#C62828] hover:bg-[#FFF8F0] hover:text-[#2D2D2D]"
+                      className="flex items-center justify-center gap-2 rounded-full border border-[#2A2420] px-4 py-2 text-sm font-medium text-[#8A8070] transition-all hover:border-[#C62828] hover:bg-[#201C16] hover:text-[#F0EBE0]"
                     >
                       <Icon className="h-4 w-4" />
                       <span className="hidden sm:inline">{item.label}</span>
@@ -81,7 +81,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <main className="flex-1">{children}</main>
 
           {/* Footer */}
-          <footer className="mt-16 border-t border-[#E8E0D5] pt-6 text-center text-xs text-[#A3A0A0]">
+          <footer className="mt-16 border-t border-[#2A2420] pt-6 text-center text-xs text-[#8A8070]">
             <p>Warung Makan · Made with love for Indonesian food explorers · © 2026</p>
           </footer>
         </div>

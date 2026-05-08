@@ -1,244 +1,115 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  --bg: #FDFBF7;
-  --surface: #FFFFFF;
-  --surface-warm: #FFF8F0;
+  color-scheme: dark;
+  --bg: #0E0C0A;
+  --surface: #181410;
+  --surface-raised: #201C16;
+  --border: #2A2420;
   --rich-red: #C62828;
-  --rich-red-hover: #B01E1E;
   --charcoal: #2D2D2D;
-  --text-primary: #2D2D2D;
-  --text-secondary: #6B6B6B;
-  --text-tertiary: #A3A0A0;
+  --ink: #F0EBE0;
+  --ink-muted: #8A8070;
   --sage: #7D9374;
-  --sage-light: rgba(125, 147, 116, 0.12);
-  --border: #E8E0D5;
-  --border-light: #F0EBE3;
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
-  --shadow-md: 0 6px 24px rgba(0,0,0,0.06);
-  --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-body: var(--font-proza), "Proza Libre", system-ui;
 }
 
-html {
-  background: var(--bg);
-  scroll-behavior: smooth;
-}
-
+html { background: var(--bg); }
 body {
-  margin: 0;
-  min-height: 100vh;
   background: var(--bg);
-  color: var(--text-primary);
-  font-family: var(--font-proza), "Proza Libre", Georgia, serif;
-  text-rendering: optimizeLegibility;
+  color: var(--ink);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  line-height: 1.6;
 }
+::selection { background: var(--rich-red); color: var(--ink); }
 
-* {
-  box-sizing: border-box;
-  border-color: var(--border-light);
-}
-
-::selection {
-  background: rgba(198, 40, 40, 0.12);
-  color: var(--rich-red);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-input, textarea, select, button {
-  font: inherit;
-}
-
-/* ── Recipe-style card ── */
-.recipe-card {
-  background: var(--surface);
-  border: 1px solid var(--border-light);
-  border-radius: 16px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: var(--shadow-sm);
-}
-
-.recipe-card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-3px);
-  border-color: var(--border);
-}
-
-/* Featured card (2x size) */
-.recipe-card.featured {
-  border-radius: 20px;
-}
-
-.recipe-card.featured .recipe-image {
-  min-height: 280px;
-}
-
-/* Recipe image area */
-.recipe-image {
-  position: relative;
-  min-height: 200px;
-  background-size: cover;
-  background-position: center;
-  background-color: #E8E0D5;
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-}
-
-.recipe-image::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(45,45,45,0.7) 100%);
-}
-
-/* Tags on image */
-.recipe-tags {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.recipe-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 100px;
-  background: rgba(255,255,255,0.2);
-  backdrop-filter: blur(8px);
-  font-size: 10px;
-  font-weight: 600;
-  color: #FFF;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-/* Recipe body */
-.recipe-body {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Rating stars */
-.stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: #D4A853;
-  font-size: 13px;
-}
-
-/* Sort pills */
-.sort-pill {
-  padding: 8px 16px;
-  border-radius: 100px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.sort-pill:hover {
-  border-color: var(--rich-red);
-  color: var(--charcoal);
-}
-
-.sort-pill.active {
-  background: rgba(198, 40, 40, 0.08);
-  border-color: var(--rich-red);
-  color: var(--rich-red);
-  font-weight: 600;
-}
-
-/* Feelings pills */
-.feeling-pill {
-  padding: 6px 14px;
-  border-radius: 100px;
-  border: 1px solid var(--border-light);
-  background: var(--surface-warm);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.feeling-pill:hover {
-  background: var(--surface);
-  border-color: var(--rich-red);
-  color: var(--charcoal);
-}
-
-.feeling-pill.active {
-  background: var(--rich-red);
-  border-color: var(--rich-red);
-  color: #FFF;
-}
-
-/* Price range */
-.price-tag {
-  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
-  font-size: 20px;
+/* ── Section Title ── */
+.section-title {
+  font-family: var(--font-display);
   font-weight: 700;
-  color: var(--charcoal);
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
-/* Editor's pick badge */
-.editors-pick {
+/* ── Food Card ── */
+.food-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.25s;
+}
+.food-card:hover {
+  border-color: var(--rich-red);
+  background: var(--surface-raised);
+}
+
+/* ── Feeling Pill ── */
+.feeling-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.feeling-pill:hover { border-color: var(--ink); color: var(--ink); }
+.feeling-pill.active { background: var(--rich-red); border-color: var(--rich-red); color: white; }
+
+/* ── Sort Pill ── */
+.sort-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
   border-radius: 100px;
-  background: rgba(198,40,40,0.08);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  color: var(--rich-red);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.2s;
 }
+.sort-pill:hover { border-color: var(--ink); }
+.sort-pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-/* Section headers */
-.section-title {
-  font-family: var(--font-cormorant), "Cormorant Garamond", serif;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--charcoal);
-  letter-spacing: -0.02em;
-  margin: 0;
+/* ── Search Input ── */
+.search-input {
+  width: 100%;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
 }
+.search-input:focus { border-color: var(--rich-red); }
+.search-input::placeholder { color: var(--ink-muted); }
 
-/* Decorative divider */
-.ornament-divider {
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: 16px;
-  letter-spacing: 0.4em;
-  padding: 1rem 0;
+/* ── Tag Chip ── */
+.tag-chip {
+  display: inline-flex;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.2s;
 }
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
-}
+.tag-chip:hover { border-color: var(--rich-red); color: var(--rich-red); }
+.tag-chip.active { background: var(--rich-red); border-color: var(--rich-red); color: white; }
