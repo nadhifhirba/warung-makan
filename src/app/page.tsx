@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  ArrowUpDown, ChefHat, Flame, Search, Sparkles, Star, ThumbsUp,
-  MapPin, Clock, Award,
-} from "lucide-react";
+import { ChefHat, Flame, ThumbsUp, MapPin, Award } from "lucide-react";
+import { SearchIcon, SortIcon, StarIcon } from "@/components/icons";
 
-import { FEELING_PRESETS, FOOD_TAGS, TAG_META, formatPriceRange, normalizeText, tagMatches } from "@/lib/catalog";
+import { FEELING_PRESETS, FOOD_TAGS, formatPriceRange, normalizeText, tagMatches } from "@/lib/catalog";
 import type { Place } from "@/lib/store";
 import { useFoodStore } from "@/lib/store";
 
@@ -71,12 +69,12 @@ function PlaceCard({
             {place.name}
           </h3>
           <div className="stars shrink-0">
-            <Star size={12} fill="#D4A853" color="#D4A853" />
+            <StarIcon size={12} className="text-[#D4A853]" />
             <span className="font-semibold">{place.rating.toFixed(1)}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-[#A3A0A0]">
+        <div className="flex items-center gap-4 text-xs text-[#6B6B6B]">
           <span className="flex items-center gap-1">
             <MapPin size={10} />
             {place.area || "Jakarta"}
@@ -161,17 +159,20 @@ export default function HomePage() {
 
         {/* Search */}
         <div className="relative max-w-md">
-          <Search
+          <SearchIcon
             className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A3A0A0]"
             size={16}
           />
+          <label htmlFor="place-search" className="sr-only">Cari warung berdasarkan nama atau tag</label>
           <input
+            id="place-search"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nama warung, soto, mie ayam..."
-            className="w-full rounded-full border border-[#E8E0D5] bg-white py-3 pl-11 pr-4 text-sm text-[#2D2D2D] placeholder:text-[#CCC] focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-red-100"
+            aria-describedby="place-search-hint"
+            className="w-full rounded-full border border-[#E8E0D5] bg-white py-3 pl-11 pr-4 text-sm text-[#2D2D2D] focus:border-[#C62828] focus:outline-none focus:ring-2 focus:ring-red-100"
           />
+          <p id="place-search-hint" className="sr-only">Contoh: soto, mie ayam, kopi</p>
         </div>
 
         {/* Feeling pills */}
@@ -187,6 +188,7 @@ export default function HomePage() {
                 key={key}
                 onClick={() => setActiveFeelings((prev) => toggleValue(prev, f.tags[0]))}
                 className={`feeling-pill ${activeFeelings.includes(f.tags[0]) ? "active" : ""}`}
+                aria-pressed={activeFeelings.includes(f.tags[0])}
               >
                 {f.label}
               </button>
@@ -198,12 +200,13 @@ export default function HomePage() {
 
       {/* ── Sort ── */}
       <div className="flex items-center gap-2">
-        <ArrowUpDown size={14} className="text-[#A3A0A0]" />
+        <SortIcon size={14} className="text-[#A3A0A0]" />
         {SORTS.map((s) => (
           <button
             key={s.key}
             onClick={() => setSortKey(s.key)}
             className={`sort-pill ${sortKey === s.key ? "active" : ""}`}
+            aria-pressed={sortKey === s.key}
           >
             {s.label}
           </button>
@@ -214,7 +217,6 @@ export default function HomePage() {
       {/* ── Food Tags ── */}
       <div className="flex flex-wrap gap-1.5">
         {FOOD_TAGS.slice(0, 12).map((tag) => {
-          const meta = TAG_META[tag];
           return (
             <button
               key={tag}
@@ -222,9 +224,9 @@ export default function HomePage() {
               className={`feeling-pill text-[11px] ${
                 activeTags.includes(tag) ? "active" : ""
               }`}
+              aria-pressed={activeTags.includes(tag)}
             >
-              {meta?.emoji && <span className="mr-1">{meta.emoji}</span>}
-              {tag}
+                            {tag}
             </button>
           );
         })}
@@ -270,7 +272,7 @@ export default function HomePage() {
       {/* ── Empty State ── */}
       {results.length === 0 && (
         <div className="flex flex-col items-center gap-4 py-16 text-center">
-          <Search size={32} className="text-[#E8E0D5]" />
+          <SearchIcon size={32} className="text-[#E8E0D5]" />
           <p
             className="text-xl text-[#A3A0A0]"
             style={{ fontFamily: "var(--font-cormorant)" }}
@@ -291,7 +293,13 @@ export default function HomePage() {
       )}
 
       {/* Ornament divider */}
-      <div className="ornament-divider">✦ ✦ ✦</div>
+      <div className="ornament-divider" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <svg key={i} width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+            <path d="M5 0 6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8z" />
+          </svg>
+        ))}
+      </div>
     </div>
   );
 }

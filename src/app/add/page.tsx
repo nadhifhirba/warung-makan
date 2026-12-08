@@ -88,7 +88,6 @@ export default function AddPlacePage() {
             <input
               value={form.name}
               onChange={(event) => update("name", event.target.value)}
-              placeholder="contoh: Warung Makan Pakde Joko"
               className="w-full rounded-3xl border border-white/10 bg-zinc-950/70 px-4 py-3 text-white outline-none transition focus:border-orange-400/45"
             />
             {errors.name ? <p className="text-sm text-red-300">{errors.name}</p> : null}
@@ -99,7 +98,6 @@ export default function AddPlacePage() {
             <input
               value={form.address}
               onChange={(event) => update("address", event.target.value)}
-              placeholder="contoh: Jl. Tebet Barat Dalam, Jakarta Selatan"
               className="w-full rounded-3xl border border-white/10 bg-zinc-950/70 px-4 py-3 text-white outline-none transition focus:border-orange-400/45"
             />
             {errors.address ? <p className="text-sm text-red-300">{errors.address}</p> : null}
@@ -111,7 +109,6 @@ export default function AddPlacePage() {
           <textarea
             value={form.description}
             onChange={(event) => update("description", event.target.value)}
-            placeholder="Ceritakan kenapa tempat ini enak, rame, atau cocok buat mood tertentu."
             rows={5}
             className="w-full rounded-[28px] border border-white/10 bg-zinc-950/70 px-4 py-3 text-white outline-none transition focus:border-orange-400/45"
           />
@@ -138,7 +135,6 @@ export default function AddPlacePage() {
                       : "border-white/8 bg-white/5 text-zinc-200 hover:border-orange-400/30 hover:bg-orange-500/10"
                   }`}
                 >
-                  <span>{meta.emoji}</span>
                   <span>{meta.label}</span>
                 </button>
               );
@@ -148,7 +144,7 @@ export default function AddPlacePage() {
           <div className="flex flex-wrap gap-2 text-xs text-zinc-400">
             {selectedTagMeta.map((meta) => (
               <span key={meta.label} className="rounded-full border border-white/8 bg-black/20 px-3 py-1">
-                {meta.emoji} {meta.label}
+                {meta.label}
               </span>
             ))}
           </div>
@@ -161,12 +157,11 @@ export default function AddPlacePage() {
               <input
                 value={form.imageUrl}
                 onChange={(event) => update("imageUrl", event.target.value)}
-                placeholder="https://... atau data:image/svg+xml,..."
                 className="w-full rounded-3xl border border-white/10 bg-zinc-950/70 px-4 py-3 pr-12 text-white outline-none transition focus:border-orange-400/45"
               />
               <ImagePlus className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-orange-300" />
             </div>
-            {errors.imageUrl ? <p className="text-sm text-red-300">{errors.imageUrl}</p> : <p className="text-sm text-zinc-400">Kosongkan kalau mau pakai placeholder bawaan.</p>}
+            {errors.imageUrl ? <p className="text-sm text-red-300">{errors.imageUrl}</p> : <p className="text-sm text-zinc-400">Kosongkan untuk memakai gambar contoh bawaan.</p>}
           </label>
 
           <label className="space-y-2">

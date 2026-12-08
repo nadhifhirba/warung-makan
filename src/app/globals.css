@@ -32,19 +32,6 @@ body {
   color: var(--ink);
 }
 
-/* ── Food Card ── */
-.food-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.25s;
-}
-.food-card:hover {
-  border-color: var(--rich-red);
-  background: var(--surface-raised);
-}
-
 /* ── Feeling Pill ── */
 .feeling-pill {
   display: inline-flex;
@@ -83,33 +70,142 @@ body {
 .sort-pill:hover { border-color: var(--ink); }
 .sort-pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-/* ── Search Input ── */
-.search-input {
-  width: 100%;
-  padding: 12px 20px;
-  border: 1px solid var(--border);
-  border-radius: 100px;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-.search-input:focus { border-color: var(--rich-red); }
-.search-input::placeholder { color: var(--ink-muted); }
 
-/* ── Tag Chip ── */
-.tag-chip {
-  display: inline-flex;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  border-radius: 100px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: all 0.2s;
+/* ── Recipe card ── */
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #E8E0D5;
+  background: #FBF7F0;
+  text-decoration: none;
+  animation: card-rise 0.45s ease both;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.tag-chip:hover { border-color: var(--rich-red); color: var(--rich-red); }
-.tag-chip.active { background: var(--rich-red); border-color: var(--rich-red); color: white; }
+.recipe-card:hover {
+  border-color: var(--rich-red);
+  box-shadow: 0 16px 40px rgba(14, 12, 10, 0.45);
+  transform: translateY(-3px);
+}
+.recipe-card.featured {
+  border-width: 2px;
+  border-color: var(--rich-red);
+}
+.recipe-image {
+  position: relative;
+  min-height: 168px;
+  background-size: cover;
+  background-position: center;
+}
+.recipe-tags {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.recipe-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 100px;
+  background: rgba(14, 12, 10, 0.78);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.recipe-body {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  background: #FBF7F0;
+  color: var(--charcoal);
+}
+.recipe-body h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--charcoal);
+}
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #A3A0A0;
+}
+.recipe-body p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #6B6B6B;
+}
+.price-tag {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid #E8E0D5;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--rich-red);
+}
+.ornament-divider {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  color: var(--rich-red);
+  opacity: 0.55;
+}
+
+/* ── Focus and skip link ── */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 100px;
+  background: var(--rich-red);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--rich-red);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@keyframes card-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes divider-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.96); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+
+.ornament-divider svg {
+  animation: divider-pulse 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .recipe-card { animation: none; }
+  .ornament-divider svg { animation: none; }
+}

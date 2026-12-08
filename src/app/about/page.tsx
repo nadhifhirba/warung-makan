@@ -15,7 +15,7 @@ const points = [
   {
     icon: MapPinned,
     title: "Detail yang cukup buat mutusin",
-    body: "Ada alamat, harga, rating, votes, dan placeholder map biar kamu nggak asal gas tanpa konteks.",
+    body: "Ada alamat, harga, rating, votes, dan peta perkiraan biar kamu nggak asal gas tanpa konteks.",
   },
   {
     icon: Heart,
@@ -61,7 +61,7 @@ export default function AboutPage() {
           </div>
           <div className="rounded-3xl border border-white/8 bg-black/20 p-4">
             <p className="text-sm font-semibold text-orange-200">2. Buka detail</p>
-            <p className="mt-2 text-sm text-zinc-300">Lihat rating, vote, alamat, dan peta placeholder buat bantu keputusan.</p>
+            <p className="mt-2 text-sm text-zinc-300">Lihat rating, vote, alamat, dan peta perkiraan buat bantu keputusan.</p>
           </div>
           <div className="rounded-3xl border border-white/8 bg-black/20 p-4">
             <p className="text-sm font-semibold text-orange-200">3. Tambah sendiri</p>

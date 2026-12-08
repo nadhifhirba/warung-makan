@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { type ReactNode } from "react";
 import { Cormorant_Garamond, Proza_Libre } from "next/font/google";
@@ -29,6 +29,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0E0C0A",
+};
+
 const navItems = [
   { href: "/", label: "Jelajah", icon: Compass },
   { href: "/add", label: "Tambah", icon: PlusCircle },
@@ -39,11 +45,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" suppressHydrationWarning>
       <body className={`${cormorant.variable} ${proza.variable} bg-[#0E0C0A] text-[#F0EBE0] antialiased`}>
+        <a href="#main" className="skip-link">Langsung ke konten</a>
         <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-12 pt-4 sm:px-6 lg:px-8">
           {/* Header */}
           <header className="sticky top-3 z-40 mb-8 rounded-2xl border border-[#2A2420] bg-[#181410]/90 px-5 py-3 backdrop-blur-xl">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Link href="/" className="flex items-center gap-3">
+              <Link href="/" className="flex items-center gap-3" aria-label="Warung Makan, kembali ke jelajah">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C62828] text-white shadow-sm">
                   <ChefHat className="h-5 w-5" />
                 </span>
@@ -60,7 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 </div>
               </Link>
 
-              <nav className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
+              <nav className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center" aria-label="Navigasi utama">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -78,7 +85,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             </div>
           </header>
 
-          <main className="flex-1">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1">{children}</main>
 
           {/* Footer */}
           <footer className="mt-16 border-t border-[#2A2420] pt-6 text-center text-xs text-[#8A8070]">
