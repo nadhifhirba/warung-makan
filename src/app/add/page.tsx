@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { CheckCircle2, ImagePlus, PlusCircle, Sparkles } from "lucide-react";
+import { useState, type FormEvent } from "react";
 
-import { FOOD_TAGS, TAG_META } from "@/lib/catalog";
+import { FOOD_TAGS, TAG_META, formatPriceRange } from "@/lib/catalog";
+import { stallTone } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
 
 const initialForm = {
@@ -20,8 +20,6 @@ export default function AddPlacePage() {
   const [selectedTags, setSelectedTags] = useState<string[]>(["nasi"]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<string | null>(null);
-
-  const selectedTagMeta = useMemo(() => selectedTags.map((tag) => TAG_META[tag as keyof typeof TAG_META]), [selectedTags]);
 
   const update = (key: keyof typeof form, value: string | number) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -61,145 +59,148 @@ export default function AddPlacePage() {
       submittedBy: "Kamu",
     });
 
-    setToast("Warung berhasil ditambahkan. Siap-siap jadi rekomendasi baru!");
+    setToast("Kios berhasil ditambahkan ke peta.");
     setForm(initialForm);
     setSelectedTags(["nasi"]);
     setErrors({});
     window.setTimeout(() => setToast(null), 2800);
   };
 
+  const previewName = form.name.trim() || "Nama warung";
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-10">
-      <section className="rounded-[32px] border border-white/8 bg-white/[0.035] p-5 shadow-[0_20px_70px_rgba(0,0,0,0.28)] sm:p-7">
-        <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/20 bg-orange-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-orange-200">
-          <PlusCircle className="h-3.5 w-3.5" />
-          Tambah tempat baru
-        </div>
-        <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">Punya warung andalan? Masukin aja.</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-7 text-zinc-300 sm:text-base">
-          Isi data secukupnya, pilih tag yang paling ngena, dan biarkan orang lain nemu tempat makan favoritmu dari rasa yang mereka cari.
-        </p>
-      </section>
+    <div>
+      <h1 className="display page-title">Buka kios baru di peta</h1>
+      <p className="page-lede">
+        Isi data secukupnya, pilih tag yang paling pas, dan orang lain bisa menemukan warung andalanmu dari rasa yang
+        mereka cari.
+      </p>
 
-      <form onSubmit={handleSubmit} className="space-y-5 rounded-[32px] border border-white/8 bg-white/[0.035] p-5 sm:p-7">
-        <div className="grid gap-5 md:grid-cols-2">
-          <label className="space-y-2">
-            <span className="text-sm font-semibold text-orange-100">Nama tempat</span>
-            <input
-              value={form.name}
-              onChange={(event) => update("name", event.target.value)}
-              className="w-full rounded-3xl border border-white/10 bg-zinc-950/70 px-4 py-3 text-white outline-none transition focus:border-orange-400/45"
-            />
-            {errors.name ? <p className="text-sm text-red-300">{errors.name}</p> : null}
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-sm font-semibold text-orange-100">Alamat</span>
-            <input
-              value={form.address}
-              onChange={(event) => update("address", event.target.value)}
-              className="w-full rounded-3xl border border-white/10 bg-zinc-950/70 px-4 py-3 text-white outline-none transition focus:border-orange-400/45"
-            />
-            {errors.address ? <p className="text-sm text-red-300">{errors.address}</p> : null}
-          </label>
-        </div>
-
-        <label className="space-y-2 block">
-          <span className="text-sm font-semibold text-orange-100">Deskripsi singkat</span>
-          <textarea
-            value={form.description}
-            onChange={(event) => update("description", event.target.value)}
-            rows={5}
-            className="w-full rounded-[28px] border border-white/10 bg-zinc-950/70 px-4 py-3 text-white outline-none transition focus:border-orange-400/45"
-          />
-          {errors.description ? <p className="text-sm text-red-300">{errors.description}</p> : null}
-        </label>
-
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-orange-100">
-            <Sparkles className="h-4 w-4" />
-            Pilih tag
+      <div className="split">
+        <form onSubmit={handleSubmit} className="form" noValidate>
+          <div className="form-grid">
+            <div>
+              <label className="label" htmlFor="f-name">
+                Nama tempat
+              </label>
+              <input
+                id="f-name"
+                className="field"
+                value={form.name}
+                onChange={(event) => update("name", event.target.value)}
+                aria-invalid={errors.name ? true : undefined}
+              />
+              {errors.name ? <p className="err">{errors.name}</p> : null}
+            </div>
+            <div>
+              <label className="label" htmlFor="f-address">
+                Alamat
+              </label>
+              <input
+                id="f-address"
+                className="field"
+                value={form.address}
+                onChange={(event) => update("address", event.target.value)}
+                aria-invalid={errors.address ? true : undefined}
+              />
+              {errors.address ? <p className="err">{errors.address}</p> : null}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {FOOD_TAGS.map((tag) => {
-              const meta = TAG_META[tag];
-              const active = selectedTags.includes(tag);
-              return (
+
+          <div>
+            <label className="label" htmlFor="f-desc">
+              Deskripsi singkat
+            </label>
+            <textarea
+              id="f-desc"
+              className="field"
+              value={form.description}
+              onChange={(event) => update("description", event.target.value)}
+              rows={5}
+              aria-invalid={errors.description ? true : undefined}
+            />
+            {errors.description ? <p className="err">{errors.description}</p> : null}
+          </div>
+
+          <fieldset style={{ border: 0, padding: 0, minWidth: 0 }}>
+            <legend className="label">Pilih tag</legend>
+            <div className="legend-row">
+              {FOOD_TAGS.map((tag) => (
                 <button
                   key={tag}
                   type="button"
+                  className="chip"
+                  aria-pressed={selectedTags.includes(tag)}
                   onClick={() => toggleTag(tag)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                    active
-                      ? "border-orange-400/50 bg-orange-500 text-zinc-950"
-                      : "border-white/8 bg-white/5 text-zinc-200 hover:border-orange-400/30 hover:bg-orange-500/10"
-                  }`}
                 >
-                  <span>{meta.label}</span>
+                  {TAG_META[tag].label}
                 </button>
-              );
-            })}
-          </div>
-          {errors.tags ? <p className="text-sm text-red-300">{errors.tags}</p> : null}
-          <div className="flex flex-wrap gap-2 text-xs text-zinc-400">
-            {selectedTagMeta.map((meta) => (
-              <span key={meta.label} className="rounded-full border border-white/8 bg-black/20 px-3 py-1">
-                {meta.label}
-              </span>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+            {errors.tags ? <p className="err">{errors.tags}</p> : null}
+          </fieldset>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          <label className="space-y-2">
-            <span className="text-sm font-semibold text-orange-100">Gambar URL</span>
-            <div className="relative">
+          <div className="form-grid">
+            <div>
+              <label className="label" htmlFor="f-img">
+                Gambar URL
+              </label>
               <input
+                id="f-img"
+                className="field"
                 value={form.imageUrl}
                 onChange={(event) => update("imageUrl", event.target.value)}
-                className="w-full rounded-3xl border border-white/10 bg-zinc-950/70 px-4 py-3 pr-12 text-white outline-none transition focus:border-orange-400/45"
+                aria-invalid={errors.imageUrl ? true : undefined}
               />
-              <ImagePlus className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-orange-300" />
+              {errors.imageUrl ? (
+                <p className="err">{errors.imageUrl}</p>
+              ) : (
+                <p className="hint">Kosongkan, kios akan tampil dengan papan nama berwarna.</p>
+              )}
             </div>
-            {errors.imageUrl ? <p className="text-sm text-red-300">{errors.imageUrl}</p> : <p className="text-sm text-zinc-400">Kosongkan untuk memakai gambar contoh bawaan.</p>}
-          </label>
+            <div>
+              <label className="label" htmlFor="f-price">
+                Kisaran harga: {formatPriceRange(form.priceRange)}
+              </label>
+              <input
+                id="f-price"
+                type="range"
+                min={1}
+                max={4}
+                step={1}
+                value={form.priceRange}
+                onChange={(event) => update("priceRange", Number(event.target.value))}
+                className="range"
+              />
+              <p className="hint">1 = ramah dompet, 4 = tetap sepadan untuk yang lagi lapar banget.</p>
+            </div>
+          </div>
 
-          <label className="space-y-2">
-            <span className="text-sm font-semibold text-orange-100">Kisaran harga: {Array.from({ length: form.priceRange }, () => "Rp").join("")}</span>
-            <input
-              type="range"
-              min={1}
-              max={4}
-              step={1}
-              value={form.priceRange}
-              onChange={(event) => update("priceRange", Number(event.target.value))}
-              className="h-3 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-orange-500"
-            />
-            <p className="text-sm text-zinc-400">1 = ramah dompet, 4 = tetap worth it buat yang lagi lapar banget.</p>
-          </label>
-        </div>
+          <div>
+            <button type="submit" className="btn btn-red">
+              Simpan warung
+            </button>
+            <p className="hint">Data disimpan lokal di browser kamu dan langsung muncul di peta.</p>
+          </div>
+        </form>
 
-        <div className="rounded-[28px] border border-white/8 bg-black/20 p-4">
-          <p className="text-sm font-semibold text-orange-100">Preview singkat</p>
-          <p className="mt-2 text-sm leading-7 text-zinc-300">
-            {form.name || "Nama warung"} — {form.description || "deskripsi belum diisi"}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-zinc-400">Data akan disimpan lokal di browser kamu. Jadi bisa langsung muncul di feed tanpa ribet.</p>
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 px-5 py-3 text-sm font-bold text-zinc-950 transition hover:brightness-110"
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            Simpan warung
-          </button>
-        </div>
-      </form>
+        <aside className="panel" aria-label="Pratinjau kios">
+          <div className="panel-head">Pratinjau papan nama</div>
+          <div className={`sign facade sign-${stallTone(previewName.toLowerCase())}`}>
+            <div className="sign-meta">
+              <span>Kios baru</span>
+              <span>{selectedTags.slice(0, 2).join(", ")}</span>
+            </div>
+            <div className="sign-name">{previewName}</div>
+          </div>
+          <div className="panel-body">
+            <p className="stall-desc">{form.description.trim() || "Deskripsi belum diisi."}</p>
+          </div>
+        </aside>
+      </div>
 
       {toast ? (
-        <div className="fixed bottom-5 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-3xl border border-orange-400/35 bg-zinc-950/95 px-4 py-3 text-sm font-semibold text-orange-100 shadow-[0_18px_60px_rgba(0,0,0,0.4)] backdrop-blur">
+        <div className="toast" role="status">
           {toast}
         </div>
       ) : null}

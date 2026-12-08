@@ -1,37 +1,25 @@
 # Warung Makan
 
-Food discovery for Jakarta that starts from mood instead of location: pick a
-feeling ("lapar berat", "nongkrong"), browse warungs that match, and open a
-detail page with price range, community votes and a rough map.
+Peta pasar untuk cari warung Jakarta sesuai mood: setiap warung adalah kios di denah, dan kamu tinggal jalan ke yang cocok.
 
-## What it does
+![Peta pasar Warung Makan](public/readme/hero.png)
 
-- **Jelajah** (`/`) — search by name or tag, filter by feeling presets and food
-  tags, sort by rating, recency or votes.
-- **Tempat** (`/place/[id]`) — price range, rating, vote count, address, rough
-  coordinates and a share link.
-- **Tambah** (`/add`) — submit a new warung with tags, description and image URL.
-- **Tentang** (`/about`) — what the app is and how the tag matching works.
+## Yang bisa dilakukan
 
-## How to run
+- **Peta** (`/`): cari berdasarkan nama atau tag, saring dengan feeling dan tag makanan, urutkan menurut rating, terbaru, atau vote. Hasil tampil sebagai kios di denah dengan jalur jalan kaki dan pintu masuk.
+- **Kios** (`/place/[id]`): rating, vote, kisaran harga, alamat, koordinat perkiraan, denah kecil letak kios, vote, dan bagikan ke WhatsApp.
+- **Tambah** (`/add`): daftarkan warung baru dengan tag, deskripsi, dan gambar; papan nama pratinjau ikut berubah saat mengetik.
+- **Tentang** (`/about`): cara kerja pencocokan tag.
+
+## Menjalankan
 
 ```bash
 npm ci
 npm run dev      # http://localhost:3000
-npm run build    # production build; place pages prerender from seed data
+npm run build
 npm start
 ```
 
-## Honest status
+## Status
 
-Front-end prototype. Places, votes and submitted warungs live in a Zustand
-store in the browser, so a reload restores the seed list and drops anything you
-added. There is no database, no account and no moderation queue: `/add` accepts
-a submission and nothing reviews it.
-
-The map is a static panel with approximate coordinates, not an embed and not
-routable. Ratings are seeded sample values, not real reviews. Navigation links
-to Google Maps open a search for the warung name and address.
-
-The detail page and the list share the same seed data, so a place added in
-`/add` appears in the list but has no dedicated detail page until reload.
+Prototipe front-end. Data warung dan vote disimpan di browser (Zustand + localStorage), tanpa database dan tanpa moderasi. Rating adalah data contoh, bukan ulasan nyata. Denah kios bersifat ilustrasi, bukan peta yang bisa dinavigasi.

@@ -1,23 +1,5 @@
 import type { Place } from "./store";
 
-const art = (title: string, from: string, to: string, icon: string) =>
-  `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${from}" />
-          <stop offset="100%" stop-color="${to}" />
-        </linearGradient>
-      </defs>
-      <rect width="1200" height="800" rx="56" fill="url(#g)"/>
-      <circle cx="970" cy="150" r="170" fill="rgba(255,255,255,0.1)"/>
-      <circle cx="170" cy="620" r="140" fill="rgba(255,255,255,0.12)"/>
-      <text x="88" y="170" fill="white" font-size="72" font-family="Arial, Helvetica, sans-serif" opacity="0.95">${icon}</text>
-      <text x="88" y="380" fill="white" font-size="62" font-family="Arial, Helvetica, sans-serif" font-weight="700">${title}</text>
-      <text x="88" y="450" fill="rgba(255,255,255,0.88)" font-size="28" font-family="Arial, Helvetica, sans-serif">Warung by Feeling</text>
-    </svg>
-  `)}`;
-
 export const seedPlaces: Place[] = [
   {
     id: "bubur-ayam-barito",
@@ -29,7 +11,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8008,
     priceRange: 2,
     rating: 5,
-    imageUrl: art("Bubur Ayam Barito", "#7c2d12", "#f97316", "🥣"),
+    imageUrl: "",
     submittedBy: "Tim Warung",
     createdAt: "2026-04-29T06:20:00.000Z",
   },
@@ -43,7 +25,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8311,
     priceRange: 2,
     rating: 5,
-    imageUrl: art("Nasi Uduk Gondangdia", "#92400e", "#fb923c", "🍚"),
+    imageUrl: "",
     submittedBy: "Warga Menteng",
     createdAt: "2026-04-28T05:40:00.000Z",
   },
@@ -57,7 +39,7 @@ export const seedPlaces: Place[] = [
     lng: 106.799,
     priceRange: 3,
     rating: 4,
-    imageUrl: art("Sate Taichan", "#7f1d1d", "#fb7185", "🍢"),
+    imageUrl: "",
     submittedBy: "Anak nongkrong",
     createdAt: "2026-04-27T17:15:00.000Z",
   },
@@ -71,7 +53,7 @@ export const seedPlaces: Place[] = [
     lng: 106.7957,
     priceRange: 3,
     rating: 5,
-    imageUrl: art("Kopi Tuku Cipete", "#3f1d0e", "#d97706", "☕"),
+    imageUrl: "",
     submittedBy: "Kopi Hunter",
     createdAt: "2026-04-26T08:00:00.000Z",
   },
@@ -85,7 +67,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8187,
     priceRange: 3,
     rating: 4,
-    imageUrl: art("Bakso Akiaw 99", "#4c1d95", "#fb923c", "🧆"),
+    imageUrl: "",
     submittedBy: "Bola kuah fanclub",
     createdAt: "2026-04-25T19:35:00.000Z",
   },
@@ -99,7 +81,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8318,
     priceRange: 2,
     rating: 4,
-    imageUrl: art("Mie Ayam Gondangdia", "#78350f", "#f59e0b", "🍜"),
+    imageUrl: "",
     submittedBy: "Mie-mie club",
     createdAt: "2026-04-24T09:10:00.000Z",
   },
@@ -113,7 +95,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8238,
     priceRange: 4,
     rating: 5,
-    imageUrl: art("Martabak Pecenongan", "#431407", "#f97316", "🥞"),
+    imageUrl: "",
     submittedBy: "Tim lembur",
     createdAt: "2026-04-23T20:45:00.000Z",
   },
@@ -127,7 +109,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8398,
     priceRange: 3,
     rating: 5,
-    imageUrl: art("Soto Betawi", "#854d0e", "#fbbf24", "🍲"),
+    imageUrl: "",
     submittedBy: "Pecinta kuah",
     createdAt: "2026-04-22T11:00:00.000Z",
   },
@@ -141,7 +123,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8001,
     priceRange: 4,
     rating: 4,
-    imageUrl: art("Seafood 68 Santa", "#164e63", "#06b6d4", "🦐"),
+    imageUrl: "",
     submittedBy: "Nongkrong crew",
     createdAt: "2026-04-21T18:25:00.000Z",
   },
@@ -155,7 +137,7 @@ export const seedPlaces: Place[] = [
     lng: 106.829,
     priceRange: 3,
     rating: 5,
-    imageUrl: art("Nasi Goreng Kambing", "#422006", "#f59e0b", "🍚"),
+    imageUrl: "",
     submittedBy: "Tim begadang",
     createdAt: "2026-04-20T21:10:00.000Z",
   },
@@ -169,7 +151,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8372,
     priceRange: 2,
     rating: 4,
-    imageUrl: art("Roti Bakar Eddy", "#7c2d12", "#fb923c", "🍞"),
+    imageUrl: "",
     submittedBy: "Teman ngopi",
     createdAt: "2026-04-19T19:20:00.000Z",
   },
@@ -183,7 +165,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8566,
     priceRange: 2,
     rating: 5,
-    imageUrl: art("Warteg Warmo", "#57534e", "#f97316", "🍛"),
+    imageUrl: "",
     submittedBy: "Anak kos",
     createdAt: "2026-04-18T13:55:00.000Z",
   },
@@ -197,7 +179,7 @@ export const seedPlaces: Place[] = [
     lng: 106.8822,
     priceRange: 3,
     rating: 4,
-    imageUrl: art("Ayam Geprek", "#881337", "#f43f5e", "🍗"),
+    imageUrl: "",
     submittedBy: "Level sambal tinggi",
     createdAt: "2026-04-17T12:30:00.000Z",
   },
@@ -211,7 +193,7 @@ export const seedPlaces: Place[] = [
     lng: 106.7999,
     priceRange: 3,
     rating: 5,
-    imageUrl: art("Sate Padang", "#78350f", "#f59e0b", "🍢"),
+    imageUrl: "",
     submittedBy: "Padang lovers",
     createdAt: "2026-04-16T18:05:00.000Z",
   },
@@ -225,7 +207,7 @@ export const seedPlaces: Place[] = [
     lng: 106.818,
     priceRange: 1,
     rating: 4,
-    imageUrl: art("Gorengan Pak Jaya", "#92400e", "#fde68a", "🍘"),
+    imageUrl: "",
     submittedBy: "Kriuk collector",
     createdAt: "2026-04-15T16:50:00.000Z",
   },
