@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f6f1e4;
-  --paper-deep: #ece4d0;
-  --white: #fffdf7;
+  --paper: #ffffff;
+  --paper-deep: #e9efe7;
+  --white: #ffffff;
   --ink: #141413;
-  --ink-soft: #4a463d;
+  --ink-soft: #454b44;
   --red: #c8282b;
-  --yellow: #fbc02d;
-  --blue: #1d5ab0;
-  --on-red: #fffdf7;
-  --on-blue: #fffdf7;
+  --yellow: #f2b705;
+  --green: #2e7d32;
+  --on-red: #ffffff;
+  --on-green: #ffffff;
   --rule: 2px;
-  --grid-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0v32' fill='none' stroke='%23d9d0b8' stroke-width='1'/%3E%3C/svg%3E");
+  --grid-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0v32' fill='none' stroke='%23dde6da' stroke-width='1'/%3E%3C/svg%3E");
   --font-display: var(--font-anton), "Anton", Impact, sans-serif;
   --font-body: var(--font-grotesk), "Space Grotesk", sans-serif;
   --step-0: 1rem;
@@ -82,12 +82,16 @@ a {
   align-items: center;
   min-height: 44px;
   font-family: var(--font-display);
-  font-size: 1.625rem;
+  gap: 10px;
+  font-size: 2rem;
   text-transform: uppercase;
   text-decoration: none;
   letter-spacing: 0.01em;
   white-space: nowrap;
   transition: color 0.15s ease;
+}
+.wordmark-mark {
+  flex: none;
 }
 .wordmark:hover {
   color: var(--red);
@@ -101,6 +105,7 @@ a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  white-space: nowrap;
   padding: 0 clamp(8px, 1.6vw, 16px);
   font-size: var(--step-0);
   font-weight: 600;
@@ -205,7 +210,7 @@ a {
   cursor: not-allowed;
 }
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--green);
   outline-offset: 3px;
 }
 .skip-link {
@@ -275,6 +280,57 @@ textarea.field {
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   padding-bottom: 36px;
+}
+.hero-main {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+.key {
+  align-self: end;
+  border: var(--rule) solid var(--ink);
+  background: var(--white);
+}
+.key-head {
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.key ul {
+  list-style: none;
+}
+.key li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: var(--rule) solid var(--ink);
+}
+.key li:last-child {
+  border-bottom: 0;
+}
+.key b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1;
+}
+.swatch {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border: var(--rule) solid var(--ink);
+}
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.6fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
 }
 .hero h1 {
   text-wrap: balance;
@@ -421,9 +477,9 @@ textarea.field {
   background: var(--yellow);
   color: var(--ink);
 }
-.sign-blue {
-  background: var(--blue);
-  color: var(--on-blue);
+.sign-green {
+  background: var(--green);
+  color: var(--on-green);
 }
 .sign-meta {
   display: flex;
@@ -465,8 +521,7 @@ textarea.field {
 }
 .tier-off {
   color: var(--ink-soft);
-  opacity: 0.7;
-  text-decoration: line-through;
+  opacity: 0.4;
 }
 .tags {
   color: var(--ink-soft);
@@ -514,7 +569,7 @@ textarea.field {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: clamp(16px, 3vw, 36px);
   margin-top: 28px;
-  align-items: stretch;
+  align-items: start;
 }
 .panel {
   border: var(--rule) solid var(--ink);
@@ -614,8 +669,8 @@ textarea.field {
   stroke: var(--ink);
   stroke-width: 2;
 }
-.plan-svg .p-blue {
-  fill: var(--blue);
+.plan-svg .p-green {
+  fill: var(--green);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -776,7 +831,8 @@ textarea.field {
 }
 @media (max-width: 599px) {
   .wordmark {
-    font-size: 1.375rem;
+    font-size: 1.5rem;
+    gap: 8px;
   }
   .nav a {
     padding: 0 8px;

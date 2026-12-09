@@ -21,18 +21,18 @@ const grotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Warung Makan: peta pasar untuk cari makan sesuai mood",
-  description: "Denah pasar berisi warung Jakarta. Pilih feeling atau tag, lalu jalan ke kios yang cocok.",
+  title: "Pasar: denah kuliner Jakarta, kios per kios",
+  description: "Denah pasar berisi 15 kios makan Jakarta. Pilih mood atau tag, baca warna papan dari harganya, lalu jalan ke kios yang cocok.",
   openGraph: {
-    title: "Warung Makan: peta pasar",
-    description: "Cari warung Jakarta di denah pasar, sesuai mood kamu.",
+    title: "Pasar: denah kuliner Jakarta",
+    description: "Cari kios makan Jakarta di denah pasar, sesuai mood kamu.",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f1e4",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -44,8 +44,14 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <header className="site-head">
           <div className="shell">
-            <Link href="/" className="wordmark" aria-label="Warung Makan, ke peta pasar">
-              Warung Makan
+            <Link href="/" className="wordmark" aria-label="Pasar, ke denah">
+              <svg className="wordmark-mark" viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">
+                <path d="M2 2h24l2 8H0z" fill="#c8282b" />
+                <path d="M9.3 2h4.7l-.9 8H8.4zM18.7 2h4.7l1.3 8h-4.7z" fill="#ffffff" />
+                <path d="M3 10v10M25 10v10" stroke="#141413" strokeWidth="2" />
+                <path d="M0 10c2.3 3 5.7 3 7 0 1.3 3 5.7 3 7 0 1.3 3 5.7 3 7 0 1.3 3 5.7 3 7 0z" fill="#f2b705" />
+              </svg>
+              Pasar
             </Link>
             <Nav />
           </div>
@@ -55,8 +61,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </main>
         <footer className="site-foot">
           <div className="shell">
-            <span>Warung Makan, denah pasar kuliner Jakarta</span>
-            <span>Skala 1:100, tanpa jalan pintas</span>
+            <span>Pasar, denah kuliner Jakarta</span>
+            <span>Diperbarui 9 Desember 2026</span>
           </div>
         </footer>
       </body>

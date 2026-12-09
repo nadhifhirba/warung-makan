@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  { href: "/", label: "Peta" },
-  { href: "/add", label: "Tambah" },
+  { href: "/", label: "Denah" },
+  { href: "/add", label: "Pasang kios" },
   { href: "/about", label: "Tentang" },
 ];
 

@@ -31,7 +31,7 @@ export default function AddPlacePage() {
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
-    if (form.name.trim().length < 3) nextErrors.name = "Nama tempat minimal 3 karakter.";
+    if (form.name.trim().length < 3) nextErrors.name = "Nama kios minimal 3 karakter.";
     if (form.description.trim().length < 20) nextErrors.description = "Ceritakan sedikit lebih lengkap biar orang kebayang makanannya.";
     if (form.address.trim().length < 8) nextErrors.address = "Alamatnya terlalu singkat.";
     if (selectedTags.length === 0) nextErrors.tags = "Pilih minimal satu tag.";
@@ -59,18 +59,18 @@ export default function AddPlacePage() {
       submittedBy: "Kamu",
     });
 
-    setToast("Kios berhasil ditambahkan ke peta.");
+    setToast("Kios masuk denah. Papan sudah terpasang.");
     setForm(initialForm);
     setSelectedTags(["nasi"]);
     setErrors({});
     window.setTimeout(() => setToast(null), 2800);
   };
 
-  const previewName = form.name.trim() || "Nama warung";
+  const previewName = form.name.trim() || "Nama kios";
 
   return (
     <div>
-      <h1 className="display page-title">Buka kios baru di peta</h1>
+      <h1 className="display page-title">Pasang papan kios baru</h1>
       <p className="page-lede">
         Isi data secukupnya, pilih tag yang paling pas, dan orang lain bisa menemukan warung andalanmu dari rasa yang
         mereka cari.
@@ -81,7 +81,7 @@ export default function AddPlacePage() {
           <div className="form-grid">
             <div>
               <label className="label" htmlFor="f-name">
-                Nama tempat
+                Nama kios
               </label>
               <input
                 id="f-name"
@@ -143,7 +143,7 @@ export default function AddPlacePage() {
           <div className="form-grid">
             <div>
               <label className="label" htmlFor="f-img">
-                Gambar URL
+                URL gambar
               </label>
               <input
                 id="f-img"
@@ -155,7 +155,7 @@ export default function AddPlacePage() {
               {errors.imageUrl ? (
                 <p className="err">{errors.imageUrl}</p>
               ) : (
-                <p className="hint">Kosongkan, kios akan tampil dengan papan nama berwarna.</p>
+                <p className="hint">Kosongkan, kios akan tampil dengan papan warna harga.</p>
               )}
             </div>
             <div>
@@ -172,21 +172,21 @@ export default function AddPlacePage() {
                 onChange={(event) => update("priceRange", Number(event.target.value))}
                 className="range"
               />
-              <p className="hint">1 = ramah dompet, 4 = tetap sepadan untuk yang lagi lapar banget.</p>
+              <p className="hint">Papan hijau untuk Rp, kuning RpRp, merah RpRpRp ke atas.</p>
             </div>
           </div>
 
           <div>
             <button type="submit" className="btn btn-red">
-              Simpan warung
+              Pasang papan
             </button>
-            <p className="hint">Data disimpan lokal di browser kamu dan langsung muncul di peta.</p>
+            <p className="hint">Data disimpan lokal di browser kamu dan langsung muncul di denah.</p>
           </div>
         </form>
 
         <aside className="panel" aria-label="Pratinjau kios">
           <div className="panel-head">Pratinjau papan nama</div>
-          <div className={`sign facade sign-${stallTone(previewName.toLowerCase())}`}>
+          <div className={`sign facade sign-${stallTone(form.priceRange)}`}>
             <div className="sign-meta">
               <span>Kios baru</span>
               <span>{selectedTags.slice(0, 2).join(", ")}</span>

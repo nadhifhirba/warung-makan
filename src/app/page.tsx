@@ -42,10 +42,10 @@ function Stall({
       className={clsx("stall", feature && "stall-feature", span && "stall-fill")}
       style={{ "--i": index, "--span": span } as React.CSSProperties}
     >
-      <div className={`sign sign-${stallTone(place.id)}`}>
+      <div className={`sign sign-${stallTone(place.priceRange)}`}>
         <div className="sign-meta">
           <span>Kios {stallCode(index)}</span>
-          <span>{feature ? "Pilihan redaksi" : placeArea(place)}</span>
+          <span>{feature ? `${placeArea(place)}, terlaris` : placeArea(place)}</span>
         </div>
         <div className="sign-name">{place.name}</div>
       </div>
@@ -97,6 +97,9 @@ export default function HomePage() {
     return sorted;
   }, [places, votes, query, activeFeelings, activeTags, sortKey]);
 
+  const totalVotes = places.reduce((sum, p) => sum + (votes[p.id] ?? 0), 0);
+  const tierCount = (tone: string) => places.filter((p) => stallTone(p.priceRange) === tone).length;
+
   const lastSpan = results.length === 1 ? 3 : results.length > 2 ? [3, 2, 1][(results.length - 3) % 3] : 1;
 
   const isPathAfter = (i: number) => i === 1 || (i > 1 && (i - 1) % 3 === 0);
@@ -104,38 +107,62 @@ export default function HomePage() {
   return (
     <div>
       <section className="hero">
-        <h1 className="display">
-          <span className="hero-line">
-            <span>Temukan warung</span>
-          </span>
-          <span className="hero-line">
-            <span>sesuai mood</span>
-          </span>
-          <span className="hero-line">
-            <span>kamu</span>
-          </span>
-        </h1>
-        <p>Satu denah pasar. Pilih feeling atau tag, lalu jalan ke kios.</p>
+        <div className="hero-main">
+          <h1 className="display">
+            <span className="hero-line">
+              <span>Lapar?</span>
+            </span>
+            <span className="hero-line">
+              <span>Keliling pasar</span>
+            </span>
+            <span className="hero-line">
+              <span>dulu.</span>
+            </span>
+          </h1>
+          <p>
+            {places.length} kios dan {totalVotes} suara pembeli menunggu kamu keliling.
+          </p>
 
-        <div className="searchbar">
-          <SearchIcon />
-          <label htmlFor="place-search" className="sr-only">
-            Cari warung berdasarkan nama atau tag
-          </label>
-          <input
-            id="place-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari soto, mie ayam, kopi"
-            className="field"
-          />
+          <div className="searchbar">
+            <SearchIcon />
+            <label htmlFor="place-search" className="sr-only">
+              Cari kios berdasarkan nama atau tag
+            </label>
+            <input
+              id="place-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari soto, mie ayam, kopi"
+              className="field"
+            />
+          </div>
         </div>
+        <aside className="key" aria-label="Arti warna papan">
+          <div className="key-head">Warna papan = harga</div>
+          <ul>
+            <li>
+              <i className="swatch sign-green" aria-hidden="true" />
+              <span>Murah, Rp</span>
+              <b>{tierCount("green")} kios</b>
+            </li>
+            <li>
+              <i className="swatch sign-yellow" aria-hidden="true" />
+              <span>Sedang, RpRp</span>
+              <b>{tierCount("yellow")} kios</b>
+            </li>
+            <li>
+              <i className="swatch sign-red" aria-hidden="true" />
+              <span>Mahal, RpRpRp ke atas</span>
+              <b>{tierCount("red")} kios</b>
+            </li>
+          </ul>
+        </aside>
       </section>
 
       <section className="legend" aria-label="Penyaring denah">
         <div className="legend-row">
-          <span className="legend-title">Feeling</span>
+          <span className="legend-title">Mood</span>
           {FEELING_PRESETS.map((f) => {
             const tag = f.tags[0];
             const on = activeFeelings.includes(tag);
@@ -193,15 +220,14 @@ export default function HomePage() {
                 <Stall place={place} index={i} voteCount={votes[place.id] ?? 0} feature={i === 0} span={i === results.length - 1 && lastSpan > 1 ? lastSpan : undefined} />
                 {isPathAfter(i) && i < results.length - 1 && (
                   <div className="floor-path" aria-hidden="true">
-                    <span>Jalur jalan kaki</span>
-                    <span>Arah alur ke kanan</span>
+                    <span>Lorong</span>
                   </div>
                 )}
               </Fragment>
             ))}
             <div className="floor-door">
               <span>Pintu masuk</span>
-              <span>Jalan Raya Pasar</span>
+              <span>Jl. Raya Pasar, buka 06.00 sampai 23.00</span>
             </div>
           </div>
         </section>

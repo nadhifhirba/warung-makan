@@ -1,13 +1,12 @@
 import type { Place } from "./store";
 
-export type Tone = "red" | "yellow" | "blue";
+export type Tone = "green" | "yellow" | "red";
 
-const TONES: Tone[] = ["red", "yellow", "blue"];
-
-export function stallTone(id: string): Tone {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return TONES[h % 3];
+/** Sign colour encodes price: green is cheap, yellow is middle, red is the dear end. */
+export function stallTone(priceRange: number): Tone {
+  if (priceRange <= 1) return "green";
+  if (priceRange === 2) return "yellow";
+  return "red";
 }
 
 /** Stall code on the plan: letter = row, number = column. The first stall spans two columns. */
