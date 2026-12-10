@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/", label: "Denah" },
-  { href: "/add", label: "Pasang kios" },
   { href: "/about", label: "Tentang" },
 ];
 
@@ -21,6 +20,9 @@ export function Nav() {
           </Link>
         );
       })}
+      <Link href="/add" className="btn btn-primary nav-cta" aria-current={pathname === "/add" ? "page" : undefined}>
+        Pasang kios
+      </Link>
     </nav>
   );
 }

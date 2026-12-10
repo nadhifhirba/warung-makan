@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import { PriceTiers } from "@/components/price-tiers";
 import { TAG_META } from "@/lib/catalog";
+import { formatCount, formatDay, formatRating } from "@/lib/format";
 import { hasPhoto, placeArea, stallTone } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
 
@@ -15,22 +16,24 @@ export default function PlaceDetailPage() {
   const voteCount = useFoodStore((state) => state.votes[params.id] ?? 0);
   const vote = useFoodStore((state) => state.vote);
   const unvote = useFoodStore((state) => state.unvote);
+  const removePlace = useFoodStore((state) => state.removePlace);
   const [hasVoted, setHasVoted] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const shareText = useMemo(() => {
     if (!place) return "";
     const tags = place.tags.map((tag) => `#${tag}`).join(" ");
-    return `Aku nemu kios enak nih: ${place.name}\n${place.description}\nAlamat: ${place.address}\nTags: ${tags}\nCek di Pasar.`;
+    return `Aku nemu kios enak nih: ${place.name}\n${place.description}\nAlamat: ${place.address}\nJenis: ${tags}\nCek di Pasar.`;
   }, [place]);
 
   if (!place) {
     return (
-      <div className="empty">
+      <div className="shell empty">
         <h1 className="display page-title">Kios belum ketemu</h1>
-        <p className="page-lede">
-          Mungkin sudah pindah, belum disimpan, atau alamat detailnya salah ketik. Kembali ke denah dan cari lagi.
+        <p className="lede">
+          Mungkin sudah dihapus atau alamatnya salah ketik. Kembali ke denah dan cari lagi.
         </p>
-        <Link href="/" className="btn btn-red">
+        <Link href="/" className="btn btn-primary">
           Balik ke denah
         </Link>
       </div>
@@ -38,6 +41,7 @@ export default function PlaceDetailPage() {
   }
 
   const tone = stallTone(place.priceRange);
+  const own = place.submittedBy === "Kamu";
 
   const toggleVote = () => {
     if (hasVoted) {
@@ -57,95 +61,115 @@ export default function PlaceDetailPage() {
 
   return (
     <div>
-      <Link href="/" className="crumb">
-        Balik ke denah
-      </Link>
+      <section className={`field-hero sign-${tone} place-hero`}>
+        <div className="shell">
+          <Link href="/" className="crumb">
+            Balik ke denah
+          </Link>
+          <h1 className="display hero-title">{place.name}</h1>
+          <p className="place-meta">
+            {placeArea(place)}, oleh {place.submittedBy}, dipasang {formatDay(place.createdAt)}
+          </p>
+        </div>
+      </section>
 
-      <div className="split">
-        <section className="panel" aria-label="Kios">
+      <div className="shell split">
+        <section aria-label="Kios">
           {hasPhoto(place.imageUrl) && <img src={place.imageUrl} alt={place.name} className="photo" />}
-          <div className={`sign facade sign-${tone}`}>
-            <h1 className="sign-name">{place.name}</h1>
-            <div className="sign-meta">
-              <span>{placeArea(place)}</span>
-              <span>Oleh {place.submittedBy}</span>
-            </div>
-          </div>
-          <div className="panel-body">
-            <p className="page-lede" style={{ marginTop: 0 }}>
-              {place.description}
-            </p>
-          </div>
-          <div className="facts">
+          <p className="lede">{place.description}</p>
+          <dl className="facts">
             <div className="fact">
-              <div className="fact-k">Rating</div>
-              <div className="fact-v">{place.rating.toFixed(1)} / 5</div>
+              <dt>Rating</dt>
+              <dd>{formatRating(place.rating)}</dd>
             </div>
             <div className="fact">
-              <div className="fact-k">Vote</div>
-              <div className="fact-v">{voteCount}</div>
+              <dt>Suara</dt>
+              <dd>{formatCount(voteCount)}</dd>
             </div>
             <div className="fact">
-              <div className="fact-k">Kisaran harga</div>
-              <div className="fact-v">
+              <dt>Harga</dt>
+              <dd>
                 <PriceTiers range={place.priceRange} />
-              </div>
+              </dd>
             </div>
+          </dl>
+          <div className="actions">
+            <button
+              type="button"
+              onClick={toggleVote}
+              aria-pressed={hasVoted}
+              className={hasVoted ? "btn" : "btn btn-primary"}
+            >
+              {hasVoted ? "Batalkan suara" : "Beri suara"}
+            </button>
+            <button type="button" onClick={handleShare} className="btn">
+              Bagikan ke WhatsApp
+            </button>
           </div>
+          <p className="hint" aria-live="polite">
+            {hasVoted ? "Suaramu tercatat. Ketuk lagi untuk membatalkan." : "Satu ketukan, satu suara."}
+          </p>
         </section>
 
-        <aside className="form">
-          <div className="panel">
-            <div className="panel-head">Letak kios</div>
-            <div className="panel-body">
-              <svg
-                className="plan-svg"
-                viewBox="0 0 360 220"
-                role="img"
-                aria-label={`Denah sederhana letak ${place.name}`}
-              >
-                <rect className="p-paper" x="16" y="16" width="100" height="70" />
-                <rect className={`p-${tone}`} x="130" y="16" width="100" height="70" />
-                <rect className="p-paper" x="244" y="16" width="100" height="70" />
-                <path className="p-dash" d="M16 120H344" />
-                <path className="p-dash" d="M16 150H344" />
-                <text x="124" y="140">
-                  Lorong
-                </text>
-                <rect className="p-stroke" x="120" y="168" width="120" height="40" />
-                <text x="136" y="193">
-                  Pintu masuk
-                </text>
-                <text x="140" y="56" className={tone === "yellow" ? undefined : "p-on-dark"}>
-                  Kios ini
-                </text>
-              </svg>
-              <p>{place.address}</p>
-              <p className="hint">
-                Koordinat kira-kira {place.lat.toFixed(4)}, {place.lng.toFixed(4)}. Cukup untuk lihat arah, bukan untuk
-                navigasi.
-              </p>
-            </div>
-          </div>
+        <aside className="side">
+          <h2 className="side-title">Letak kios</h2>
+          <svg className="plan-svg" viewBox="0 0 360 220" role="img" aria-label={`Denah sederhana letak ${place.name}`}>
+            <rect className="p-paper" x="16" y="16" width="100" height="70" />
+            <rect className={`p-${tone}`} x="130" y="16" width="100" height="70" />
+            <rect className="p-paper" x="244" y="16" width="100" height="70" />
+            <path className="p-dash" d="M16 120H344" />
+            <path className="p-dash" d="M16 150H344" />
+            <text x="124" y="140">
+              Lorong
+            </text>
+            <rect className="p-stroke" x="120" y="168" width="120" height="40" />
+            <text x="136" y="193">
+              Pintu masuk
+            </text>
+            <text x="140" y="56" className={tone === "yellow" ? undefined : "p-on-dark"}>
+              Kios ini
+            </text>
+          </svg>
+          <p>{place.address}</p>
+          <p className="hint">
+            Koordinat kira-kira {place.lat.toFixed(4)}, {place.lng.toFixed(4)}. Cukup untuk lihat arah, bukan untuk
+            navigasi.
+          </p>
 
-          <div className="panel">
-            <div className="panel-head">Tag di kios ini</div>
-            <div className="panel-body">
-              <p>{place.tags.map((tag) => TAG_META[tag as keyof typeof TAG_META]?.label ?? tag).join(", ")}</p>
-              <div className="actions">
-                <button type="button" onClick={toggleVote} aria-pressed={hasVoted} className={hasVoted ? "btn" : "btn btn-red"}>
-                  {hasVoted ? "Batal vote" : "Vote kios ini"}
-                </button>
-                <button type="button" onClick={handleShare} className="btn">
-                  Bagikan ke WhatsApp
-                </button>
-              </div>
-            </div>
-          </div>
+          <h2 className="side-title">Jenis makanan</h2>
+          <p>{place.tags.map((tag) => TAG_META[tag as keyof typeof TAG_META]?.label ?? tag).join(", ")}</p>
 
           <Link href="/add" className="btn">
-            Punya kios lain? Tambahkan
+            Pasang kios lain
           </Link>
+
+          {own ? (
+            <div className="danger-zone">
+              {confirmDelete ? (
+                <>
+                  <p>Hapus {place.name} dari denah? Ini tidak bisa dibatalkan.</p>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => {
+                        removePlace(place.id);
+                      }}
+                    >
+                      Ya, hapus kios
+                    </button>
+                    <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
+                      Batal
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <button type="button" className="btn btn-danger-quiet" onClick={() => setConfirmDelete(true)}>
+                  Hapus kios ini
+                </button>
+              )}
+            </div>
+          ) : null}
         </aside>
       </div>
     </div>
