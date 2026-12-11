@@ -25,7 +25,7 @@ const grotesk = localFont({
 
 export const metadata: Metadata = {
   title: "Pasar: denah kuliner Jakarta, kios per kios",
-  description: "Daftar 15 kios makan Jakarta. Pilih mood atau jenis, baca warna papan dari harganya, lalu jalan ke kios yang cocok.",
+  description: "Daftar 15 kios makan Jakarta di satu denah. Pilih mood atau jenis, lihat harganya, lalu jalan ke kios yang cocok.",
   openGraph: {
     title: "Pasar: denah kuliner Jakarta",
     description: "Cari kios makan Jakarta sesuai mood kamu.",
@@ -48,11 +48,19 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <header className="bar">
           <div className="shell bar-in">
             <Link href="/" className="wordmark" aria-label="Pasar, ke denah">
-              <svg className="wordmark-mark" viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">
-                <path d="M2 2h24l2 8H0z" fill="#c8282b" />
-                <path d="M9.3 2h4.7l-.9 8H8.4zM18.7 2h4.7l1.3 8h-4.7z" fill="#ffffff" />
-                <path d="M3 10v10M25 10v10" stroke="#ffffff" strokeWidth="2" />
-                <path d="M0 10c2.3 3 5.7 3 7 0 1.3 3 5.7 3 7 0 1.3 3 5.7 3 7 0 1.3 3 5.7 3 7 0z" fill="#f2b705" />
+              <svg className="wordmark-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+                <defs>
+                  <clipPath id="mark-bowl">
+                    <path d="M13 3h6a9 9 0 0 1 0 18h-6z" />
+                  </clipPath>
+                </defs>
+                <rect x="4" y="3" width="9" height="26" fill="#fbfcf9" />
+                <path d="M13 3h6a9 9 0 0 1 0 18h-6z" fill="#fbfcf9" />
+                <g clipPath="url(#mark-bowl)">
+                  <rect x="13" y="3" width="5" height="18" fill="#c8282b" />
+                  <rect x="23" y="3" width="5" height="18" fill="#c8282b" />
+                </g>
+                <path d="M13 21h15l-2 3.5-3-2-3 2-3-2-3 2z" fill="#f2b705" />
               </svg>
               Pasar
             </Link>

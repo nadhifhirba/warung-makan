@@ -1,15 +1,21 @@
-import { formatPriceRange } from "@/lib/catalog";
+import { priceLabel, priceTier } from "@/lib/stall";
 
-export function PriceTiers({ range }: { range: number }) {
-  const label = formatPriceRange(range);
-  const on = label.length / 2;
+export function PriceTiers({ range, showLabel = true }: { range: number; showLabel?: boolean }) {
+  const on = priceTier(range);
+  const label = priceLabel(range);
   return (
-    <span className="tiers" aria-label={`Harga ${on} dari 4`}>
-      {[1, 2, 3, 4].map((n) => (
-        <span key={n} className={n > on ? "tier-off" : undefined} aria-hidden="true">
-          Rp
-        </span>
-      ))}
+    <span className="price">
+      <span className="tiers" aria-hidden="true">
+        {[1, 2, 3].map((n) => (
+          <span key={n} className={n > on ? "tier-off" : undefined}>
+            Rp
+          </span>
+        ))}
+      </span>
+      {showLabel ? <span className="price-label">{label}</span> : null}
+      <span className="sr-only">
+        Harga: {label}, {on} dari 3
+      </span>
     </span>
   );
 }

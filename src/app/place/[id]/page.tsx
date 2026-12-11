@@ -4,21 +4,25 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { MarketPlan } from "@/components/market-plan";
 import { PriceTiers } from "@/components/price-tiers";
 import { TAG_META } from "@/lib/catalog";
-import { formatCount, formatDay, formatRating } from "@/lib/format";
-import { hasPhoto, placeArea, stallTone } from "@/lib/stall";
+import { formatCount, formatDate, formatRating } from "@/lib/format";
+import { PRICE_TIERS, hasPhoto, placeArea, placeZone, priceTier, stallCodes, zoneInfo, zoneMembers } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
 
 export default function PlaceDetailPage() {
   const params = useParams<{ id: string }>();
-  const place = useFoodStore((state) => state.places.find((item) => item.id === params.id));
+  const places = useFoodStore((state) => state.places);
+  const place = places.find((item) => item.id === params.id);
   const voteCount = useFoodStore((state) => state.votes[params.id] ?? 0);
   const vote = useFoodStore((state) => state.vote);
   const unvote = useFoodStore((state) => state.unvote);
   const removePlace = useFoodStore((state) => state.removePlace);
   const [hasVoted, setHasVoted] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const codes = useMemo(() => stallCodes(places), [places]);
 
   const shareText = useMemo(() => {
     if (!place) return "";
@@ -30,9 +34,7 @@ export default function PlaceDetailPage() {
     return (
       <div className="shell empty">
         <h1 className="display page-title">Kios belum ketemu</h1>
-        <p className="lede">
-          Mungkin sudah dihapus atau alamatnya salah ketik. Kembali ke denah dan cari lagi.
-        </p>
+        <p className="lede">Mungkin sudah dihapus atau alamatnya salah ketik. Kembali ke denah dan cari lagi.</p>
         <Link href="/" className="btn btn-primary">
           Balik ke denah
         </Link>
@@ -40,8 +42,13 @@ export default function PlaceDetailPage() {
     );
   }
 
-  const tone = stallTone(place.priceRange);
+  const zone = zoneInfo(placeZone(place));
+  const members = zoneMembers(places, zone.id);
+  const at = members.findIndex((m) => m.id === place.id);
+  const before = at > 0 ? members[at - 1] : null;
+  const after = at < members.length - 1 ? members[at + 1] : null;
   const own = place.submittedBy === "Kamu";
+  const tier = PRICE_TIERS[priceTier(place.priceRange) - 1];
 
   const toggleVote = () => {
     if (hasVoted) {
@@ -61,14 +68,15 @@ export default function PlaceDetailPage() {
 
   return (
     <div>
-      <section className={`field-hero sign-${tone} place-hero`}>
+      <section className="field-hero place-hero">
         <div className="shell">
           <Link href="/" className="crumb">
             Balik ke denah
           </Link>
           <h1 className="display hero-title">{place.name}</h1>
           <p className="place-meta">
-            {placeArea(place)}, oleh {place.submittedBy}, dipasang {formatDay(place.createdAt)}
+            Kios {codes[place.id]}, {placeArea(place)}. Terdaftar {formatDate(place.createdAt)}
+            {own ? ", oleh kamu" : ""}.
           </p>
         </div>
       </section>
@@ -77,22 +85,30 @@ export default function PlaceDetailPage() {
         <section aria-label="Kios">
           {hasPhoto(place.imageUrl) && <img src={place.imageUrl} alt={place.name} className="photo" />}
           <p className="lede">{place.description}</p>
+          <ul className="tags" aria-label="Jenis makanan">
+            {place.tags.map((tag) => (
+              <li className="tag" key={tag}>{TAG_META[tag as keyof typeof TAG_META]?.label ?? tag}</li>
+            ))}
+          </ul>
           <dl className="facts">
             <div className="fact">
               <dt>Rating</dt>
               <dd>{formatRating(place.rating)}</dd>
             </div>
             <div className="fact">
-              <dt>Suara</dt>
+              <dt>Ulasan</dt>
               <dd>{formatCount(voteCount)}</dd>
             </div>
             <div className="fact">
-              <dt>Harga</dt>
+              <dt>Harga per orang</dt>
               <dd>
                 <PriceTiers range={place.priceRange} />
               </dd>
             </div>
           </dl>
+          <p className="hint">
+            {tier.label}: {tier.note}.
+          </p>
           <div className="actions">
             <button
               type="button"
@@ -100,47 +116,57 @@ export default function PlaceDetailPage() {
               aria-pressed={hasVoted}
               className={hasVoted ? "btn" : "btn btn-primary"}
             >
-              {hasVoted ? "Batalkan suara" : "Beri suara"}
+              {hasVoted ? "Batalkan ulasan" : "Tambah ulasan"}
             </button>
             <button type="button" onClick={handleShare} className="btn">
               Bagikan ke WhatsApp
             </button>
           </div>
           <p className="hint" aria-live="polite">
-            {hasVoted ? "Suaramu tercatat. Ketuk lagi untuk membatalkan." : "Satu ketukan, satu suara."}
+            {hasVoted ? "Ulasanmu tercatat. Ketuk lagi untuk membatalkan." : "Satu ketukan, satu ulasan."}
           </p>
         </section>
 
         <aside className="side">
           <h2 className="side-title">Letak kios</h2>
-          <svg className="plan-svg" viewBox="0 0 360 220" role="img" aria-label={`Denah sederhana letak ${place.name}`}>
-            <rect className="p-paper" x="16" y="16" width="100" height="70" />
-            <rect className={`p-${tone}`} x="130" y="16" width="100" height="70" />
-            <rect className="p-paper" x="244" y="16" width="100" height="70" />
-            <path className="p-dash" d="M16 120H344" />
-            <path className="p-dash" d="M16 150H344" />
-            <text x="124" y="140">
-              Lorong
-            </text>
-            <rect className="p-stroke" x="120" y="168" width="120" height="40" />
-            <text x="136" y="193">
-              Pintu masuk
-            </text>
-            <text x="140" y="56" className={tone === "yellow" ? undefined : "p-on-dark"}>
-              Kios ini
-            </text>
-          </svg>
-          <p>{place.address}</p>
-          <p className="hint">
-            Koordinat kira-kira {place.lat.toFixed(4)}, {place.lng.toFixed(4)}. Cukup untuk lihat arah, bukan untuk
-            navigasi.
+          <div className="plan-light">
+            <MarketPlan places={places} currentId={place.id} label={`Denah pasar, kios ${codes[place.id]} ${place.name} ditandai`} />
+          </div>
+          <p>
+            Blok {zone.label}, {codes[place.id]}, kios ke-{at + 1} dari {members.length}.
           </p>
+          <dl className="neighbours">
+            <div>
+              <dt>Kios sebelumnya</dt>
+              <dd>
+                {before ? (
+                  <Link href={`/place/${before.id}`}>
+                    {codes[before.id]} {before.name}
+                  </Link>
+                ) : (
+                  "Ujung blok"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Kios berikutnya</dt>
+              <dd>
+                {after ? (
+                  <Link href={`/place/${after.id}`}>
+                    {codes[after.id]} {after.name}
+                  </Link>
+                ) : (
+                  "Ujung blok"
+                )}
+              </dd>
+            </div>
+          </dl>
 
-          <h2 className="side-title">Jenis makanan</h2>
-          <p>{place.tags.map((tag) => TAG_META[tag as keyof typeof TAG_META]?.label ?? tag).join(", ")}</p>
+          <h2 className="side-title">Alamat</h2>
+          <p>{place.address}</p>
 
           <Link href="/add" className="btn">
-            Pasang kios lain
+            Daftarkan kios lain
           </Link>
 
           {own ? (

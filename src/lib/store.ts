@@ -5,16 +5,19 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import { seedPlaces, seedVotes } from "./seed";
 
+export type Zone = "pusat" | "selatan" | "barat" | "timur";
+
 export type Place = {
   id: string;
   name: string;
   description: string;
   tags: string[];
   area?: string;
+  zone?: Zone;
   address: string;
   lat: number;
   lng: number;
-  priceRange: 1 | 2 | 3 | 4;
+  priceRange: 1 | 2 | 3;
   rating: number;
   imageUrl: string;
   submittedBy: string;
@@ -50,7 +53,7 @@ export const useFoodStore = create<FoodStore>()(
           ...place,
           id: place.id ?? makeId(),
           createdAt: place.createdAt ?? new Date().toISOString(),
-          priceRange: Math.min(4, Math.max(1, place.priceRange)) as 1 | 2 | 3 | 4,
+          priceRange: Math.min(3, Math.max(1, place.priceRange)) as 1 | 2 | 3,
           rating: Math.min(5, Math.max(1, Math.round(place.rating || 4))),
           tags: Array.from(new Set(place.tags)),
         };
@@ -78,7 +81,7 @@ export const useFoodStore = create<FoodStore>()(
                   ...place,
                   ...updates,
                   tags: updates.tags ? Array.from(new Set(updates.tags)) : place.tags,
-                  priceRange: updates.priceRange ? (Math.min(4, Math.max(1, updates.priceRange)) as 1 | 2 | 3 | 4) : place.priceRange,
+                  priceRange: updates.priceRange ? (Math.min(3, Math.max(1, updates.priceRange)) as 1 | 2 | 3) : place.priceRange,
                   rating: typeof updates.rating === "number" ? Math.min(5, Math.max(1, updates.rating)) : place.rating,
                 }
               : place,
@@ -103,7 +106,7 @@ export const useFoodStore = create<FoodStore>()(
       name: "warung-makan-by-feeling",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ places: state.places, votes: state.votes }),
-      version: 1,
+      version: 2,
     },
   ),
 );

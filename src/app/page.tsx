@@ -1,19 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 
+import { ArrowIcon } from "@/components/icons";
+import { MarketPlan } from "@/components/market-plan";
 import { PriceTiers } from "@/components/price-tiers";
-import { FEELING_PRESETS, FOOD_TAGS, TAG_META, normalizeText, tagMatches } from "@/lib/catalog";
-import { TODAY_SHORT, WEEK_LABEL, formatCount, formatDay, formatRating } from "@/lib/format";
-import { placeArea, stallCode, stallTone } from "@/lib/stall";
-import type { Place } from "@/lib/store";
+import { JENIS_TAGS, MOODS, TAG_META, normalizeText } from "@/lib/catalog";
+import { formatCount, formatRating } from "@/lib/format";
+import { PRICE_TIERS, placeArea, planOrder, stallCodes } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
+import type { Place } from "@/lib/store";
 
 const SORTS = [
+  { id: "denah", label: "Urutan denah" },
   { id: "rating", label: "Rating" },
   { id: "newest", label: "Terbaru" },
-  { id: "votes", label: "Suara" },
+  { id: "votes", label: "Ulasan" },
 ] as const;
 
 type SortKey = (typeof SORTS)[number]["id"];
@@ -24,32 +27,36 @@ function toggleValue(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
-function Row({ place, index, votes }: { place: Place; index: number; votes: number }) {
+function Row({ place, code, votes }: { place: Place; code: string; votes: number }) {
+  const kinds = place.tags
+    .slice(0, 2)
+    .map((t) => TAG_META[t as keyof typeof TAG_META]?.label ?? t)
+    .join(", ");
   return (
-    <li className="row-item" style={{ "--i": index } as React.CSSProperties}>
+    <li className="row-item">
       <Link href={`/place/${place.id}`} className="row">
-        <span className={`sign-tag sign-${stallTone(place.priceRange)}`} aria-hidden="true">
-          {stallCode(index)}
-        </span>
+        <span className="code-plate">{code}</span>
         <span className="row-name">
           <span className="row-title display">{place.name}</span>
           <span className="row-sub">
-            {placeArea(place)}, dipasang {formatDay(place.createdAt)}
+            {placeArea(place)}. {kinds}.
           </span>
         </span>
-        <span className="row-figs">
-          <span className="fig">
-            <b>{formatRating(place.rating)}</b>
-            <span className="fig-k">rating</span>
-          </span>
-          <span className="fig">
-            <b>{formatCount(votes)}</b>
-            <span className="fig-k">suara</span>
-          </span>
-          <span className="fig fig-price">
-            <PriceTiers range={place.priceRange} />
-            <span className="fig-k">harga</span>
-          </span>
+        <span className="fig">
+          <b>{formatRating(place.rating)}</b>
+          <span className="fig-k">rating</span>
+        </span>
+        <span className="fig">
+          <b>{formatCount(votes)}</b>
+          <span className="fig-k">ulasan</span>
+        </span>
+        <span className="fig fig-price">
+          <PriceTiers range={place.priceRange} />
+          <span className="fig-k">harga</span>
+        </span>
+        <span className="row-go">
+          <ArrowIcon />
+          <span className="sr-only">Lihat kios</span>
         </span>
       </Link>
     </li>
@@ -60,11 +67,14 @@ export default function HomePage() {
   const places = useFoodStore((state) => state.places);
   const votes = useFoodStore((state) => state.votes);
   const [query, setQuery] = useState("");
-  const [activeFeelings, setActiveFeelings] = useState<string[]>([]);
+  const [activeMoods, setActiveMoods] = useState<string[]>([]);
   const [activeTags, setActiveTags] = useState<string[]>([]);
-  const [sortKey, setSortKey] = useState<SortKey>("rating");
+  const [sortKey, setSortKey] = useState<SortKey>("denah");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const tooLong = query.trim().length > MAX_QUERY;
+  const codes = useMemo(() => stallCodes(places), [places]);
 
   const results = useMemo(() => {
     let filtered = places;
@@ -75,117 +85,113 @@ export default function HomePage() {
         (p) => normalizeText(p.name).includes(q) || p.tags?.some((t) => normalizeText(t).includes(q)),
       );
     }
-
-    if (activeFeelings.length > 0) {
-      filtered = filtered.filter((p) => activeFeelings.some((f) => tagMatches(p.tags ?? [], [f])));
+    if (activeMoods.length > 0) {
+      filtered = filtered.filter((p) => activeMoods.some((tag) => p.tags.includes(tag)));
     }
-
     if (activeTags.length > 0) {
       filtered = filtered.filter((p) => activeTags.every((t) => p.tags?.includes(t)));
     }
 
     const sorted = [...filtered];
+    if (sortKey === "denah") {
+      const order = planOrder(sorted).map((p) => p.id);
+      sorted.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    }
     if (sortKey === "rating") sorted.sort((a, b) => b.rating - a.rating);
     if (sortKey === "newest") sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     if (sortKey === "votes") sorted.sort((a, b) => (votes[b.id] ?? 0) - (votes[a.id] ?? 0));
 
     return sorted;
-  }, [places, votes, query, tooLong, activeFeelings, activeTags, sortKey]);
+  }, [places, votes, query, tooLong, activeMoods, activeTags, sortKey]);
 
-  const totalVotes = places.reduce((sum, p) => sum + (votes[p.id] ?? 0), 0);
-  const tierCount = (tone: string) => places.filter((p) => stallTone(p.priceRange) === tone).length;
-  const filtering = query.trim() !== "" || activeFeelings.length > 0 || activeTags.length > 0;
+  const visibleIds = useMemo(() => new Set(results.map((p) => p.id)), [results]);
+  const filtering = query.trim() !== "" || activeMoods.length > 0 || activeTags.length > 0;
+
+  const clearFilters = () => {
+    setQuery("");
+    setActiveMoods([]);
+    setActiveTags([]);
+  };
+
+  const onSearch = (event: FormEvent) => {
+    event.preventDefault();
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const plan = <MarketPlan places={places} visibleIds={filtering ? visibleIds : undefined} label="Denah pasar: kios dikelompokkan per wilayah Jakarta" />;
 
   return (
     <div>
       <section className="field-hero" aria-labelledby="home-title">
         <div className="shell hero-grid">
-          <h1 id="home-title" className="display hero-title">
-            Lapar?
-            <br />
-            Keliling pasar dulu.
-          </h1>
-          <div className="hero-side">
-            <p className="hero-date">
-              Kamis, {TODAY_SHORT}, {WEEK_LABEL}
-            </p>
-            <p className="hero-lede">
-              {formatCount(places.length)}&nbsp;kios dan {formatCount(totalVotes)}&nbsp;suara pembeli.
-            </p>
-            <div className="searchbar">
+          <div className="hero-main">
+            <h1 id="home-title" className="display hero-title">
+              Lapar?
+              <br />
+              Keliling pasar dulu.
+            </h1>
+            <form className="search" role="search" onSubmit={onSearch}>
               <label htmlFor="place-search" className="label label-on-dark">
                 Cari kios atau jenis makanan
               </label>
-              <input
-                id="place-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Contoh: soto, mie ayam, kopi"
-                className="field"
-                aria-invalid={tooLong ? true : undefined}
-                aria-describedby={tooLong ? "search-err" : undefined}
-              />
+              <div className="search-row">
+                <input
+                  id="place-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Soto, mie ayam, kopi"
+                  className="field field-big"
+                  aria-invalid={tooLong ? true : undefined}
+                  aria-describedby={tooLong ? "search-err" : undefined}
+                />
+                <button type="submit" className="btn btn-primary btn-big">
+                  Cari
+                </button>
+              </div>
               {tooLong ? (
                 <p id="search-err" className="err err-on-dark">
                   Maksimal {MAX_QUERY} huruf. Pencarian belum dipakai.
                 </p>
               ) : null}
-            </div>
+            </form>
           </div>
+          <div className="hero-plan">{plan}</div>
         </div>
       </section>
 
-      <figure className="photo-band">
-        <img
-          src="/stall.webp"
-          alt="Meja kios pasar pagi: semangkuk soto, dua gelas teh panas dan tempe goreng"
-          width={1400}
-          height={788}
-          fetchPriority="high"
-        />
-        <figcaption className="shell">Meja kios sebelum jam sibuk, Pasar Jakarta, 06.00</figcaption>
-      </figure>
-
-      <section className="shell filters" aria-label="Penyaring denah">
-        <ul className="key" aria-label="Arti warna papan">
-          <li>
-            <i className="swatch sign-green" aria-hidden="true" />
-            Papan hijau, murah ({tierCount("green")}&nbsp;kios)
-          </li>
-          <li>
-            <i className="swatch sign-yellow" aria-hidden="true" />
-            Kuning, sedang ({tierCount("yellow")}&nbsp;kios)
-          </li>
-          <li>
-            <i className="swatch sign-red" aria-hidden="true" />
-            Merah, mahal ({tierCount("red")}&nbsp;kios)
-          </li>
-        </ul>
-
+      <section className="shell filters" aria-label="Penyaring kios">
+        <button
+          type="button"
+          className="btn filter-toggle"
+          aria-expanded={panelOpen}
+          aria-controls="filter-panel"
+          onClick={() => setPanelOpen((v) => !v)}
+        >
+          {panelOpen ? "Tutup penyaring" : "Saring mood dan jenis"}
+          {activeMoods.length + activeTags.length > 0 ? ` (${activeMoods.length + activeTags.length} dipilih)` : ""}
+        </button>
+        <div id="filter-panel" className={panelOpen ? "filter-panel is-open" : "filter-panel"}>
         <div className="filter-row">
-          <h2 className="filter-title">Mood</h2>
+          <h2 className="filter-title">Lagi pengen</h2>
           <div className="chips">
-            {FEELING_PRESETS.map((f) => {
-              const tag = f.tags[0];
-              return (
-                <button
-                  key={f.label}
-                  type="button"
-                  className="chip"
-                  onClick={() => setActiveFeelings((prev) => toggleValue(prev, tag))}
-                  aria-pressed={activeFeelings.includes(tag)}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
+            {MOODS.map((m) => (
+              <button
+                key={m.tag}
+                type="button"
+                className="chip"
+                onClick={() => setActiveMoods((prev) => toggleValue(prev, m.tag))}
+                aria-pressed={activeMoods.includes(m.tag)}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
         </div>
         <div className="filter-row">
           <h2 className="filter-title">Jenis</h2>
           <div className="chips">
-            {FOOD_TAGS.slice(0, 12).map((tag) => (
+            {JENIS_TAGS.map((tag) => (
               <button
                 key={tag}
                 type="button"
@@ -198,37 +204,59 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-        <div className="filter-row">
-          <h2 className="filter-title">Urutkan</h2>
-          <div className="chips">
-            {SORTS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="chip"
-                onClick={() => setSortKey(s.id)}
-                aria-pressed={sortKey === s.id}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-          <p className="count" aria-live="polite">
-            {formatCount(results.length)}&nbsp;kios
-          </p>
         </div>
       </section>
 
+      <div className="shell" ref={listRef}>
+      <div className="list-head">
+        <div className="list-title">
+          <h2 className="display list-count" aria-live="polite">
+            {formatCount(results.length)}&nbsp;kios
+          </h2>
+          {filtering ? (
+            <button type="button" className="btn btn-clear" onClick={clearFilters}>
+              Hapus filter
+            </button>
+          ) : null}
+        </div>
+        <div className="sorts" role="group" aria-label="Urutkan daftar">
+          <span className="sorts-k">Urutkan</span>
+          {SORTS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="chip"
+              onClick={() => setSortKey(s.id)}
+              aria-pressed={sortKey === s.id}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      </div>
+
       {results.length > 0 ? (
         <section className="shell" aria-label="Daftar kios">
+          <div className="colhead" aria-hidden="true">
+            <span />
+            <span>Kios</span>
+            <span>Rating</span>
+            <span>Ulasan</span>
+            <span>Harga per orang</span>
+            <span />
+          </div>
           <ol className="rows">
-            {results.map((place, i) => (
-              <Row key={place.id} place={place} index={i} votes={votes[place.id] ?? 0} />
+            {results.map((place) => (
+              <Row key={place.id} place={place} code={codes[place.id]} votes={votes[place.id] ?? 0} />
             ))}
           </ol>
-          <p className="door">
-            <span>Pintu masuk</span>
-            <span>Jl. Raya Pasar, buka 06.00 sampai 23.00</span>
+          <p className="price-key">
+            {PRICE_TIERS.map((t) => (
+              <span key={t.label}>
+                <b>{t.label}</b>&nbsp;{t.note}.{" "}
+              </span>
+            ))}
           </p>
         </section>
       ) : (
@@ -241,19 +269,15 @@ export default function HomePage() {
                 ? "Coba kurangi mood atau jenis yang dipilih."
                 : "Belum ada kios di denah."}
           </p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setQuery("");
-              setActiveFeelings([]);
-              setActiveTags([]);
-            }}
-          >
-            Reset semua penyaring
+          <button type="button" className="btn" onClick={clearFilters}>
+            Hapus filter
           </button>
         </section>
       )}
+
+      <section className="shell plan-after" aria-label="Denah pasar">
+        {plan}
+      </section>
     </div>
   );
 }

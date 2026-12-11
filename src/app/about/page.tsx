@@ -2,24 +2,20 @@ import Link from "next/link";
 
 const points = [
   {
-    n: "01",
     title: "Cari dari jenis makanan, bukan cuma nama",
     body: "Lagi pengen yang pedas, manis, atau sarapan hangat? Pilih jenisnya, kios yang cocok muncul.",
   },
   {
-    n: "02",
     title: "Mood siap pakai",
-    body: "Satu ketuk pindah ke suasana yang kamu mau: anget, nampol, gurih, sampai cari makan tengah malam.",
+    body: "Satu ketuk pindah ke suasana yang kamu mau: anget, nampol, manis, sampai cari makan tengah malam.",
   },
   {
-    n: "03",
     title: "Cukup untuk memutuskan",
-    body: "Ada alamat, harga, rating, suara pembeli, dan warna papan yang menandai kisaran harga.",
+    body: "Ada alamat, rating, jumlah ulasan, dan harga per orang dalam tiga tingkat: murah, sedang, mahal.",
   },
   {
-    n: "04",
-    title: "Kios lokal, rasa familiar",
-    body: "Isinya dekat dengan keseharian Jakarta: warung, tenda, kopi, dan jajanan.",
+    title: "Denah per wilayah",
+    body: "Kios dikelompokkan menurut wilayah Jakarta: Pusat, Selatan, Barat, Timur. Kode seperti S-02 menunjukkan blok dan urutan daftarnya.",
   },
 ];
 
@@ -39,8 +35,7 @@ export default function AboutPage() {
 
         <ul className="ruled">
           {points.map((point) => (
-            <li key={point.n} className="ruled-item">
-              <span className="ruled-key">{point.n}</span>
+            <li key={point.title} className="ruled-item">
               <h2>{point.title}</h2>
               <p>{point.body}</p>
             </li>
@@ -48,29 +43,32 @@ export default function AboutPage() {
         </ul>
 
         <h2 className="section-title">Cara keliling pasar</h2>
-        <ol className="ruled">
+        <ol className="ruled steps">
           <li className="ruled-item">
-            <span className="ruled-key">1</span>
             <h3>Jelajah</h3>
             <p>Pilih jenis atau mood yang paling mirip dengan selera kamu.</p>
           </li>
           <li className="ruled-item">
-            <span className="ruled-key">2</span>
             <h3>Buka kios</h3>
-            <p>Lihat rating, suara, alamat, dan denah perkiraan untuk membantu memutuskan.</p>
+            <p>Lihat rating, ulasan, alamat, dan letak kios di denah untuk membantu memutuskan.</p>
           </li>
           <li className="ruled-item">
-            <span className="ruled-key">3</span>
-            <h3>Pasang kios sendiri</h3>
+            <h3>Daftarkan kios sendiri</h3>
             <p>Punya tempat favorit lain? Masukkan supaya denah makin ramai.</p>
           </li>
         </ol>
+
+        <p className="hint note">
+          Nama kios, rating, dan ulasan di sini adalah data contoh yang dibuat untuk prototipe ini, bukan penilaian
+          tempat makan sungguhan.
+        </p>
+
         <div className="actions">
           <Link href="/" className="btn btn-primary">
             Mulai keliling
           </Link>
           <Link href="/add" className="btn">
-            Pasang kios
+            Daftarkan kios
           </Link>
         </div>
       </div>

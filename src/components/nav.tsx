@@ -21,7 +21,7 @@ export function Nav() {
         );
       })}
       <Link href="/add" className="btn btn-primary nav-cta" aria-current={pathname === "/add" ? "page" : undefined}>
-        Pasang kios
+        Daftarkan kios
       </Link>
     </nav>
   );

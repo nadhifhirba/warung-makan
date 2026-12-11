@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { useId } from "react";
+
+import type { Place, Zone } from "@/lib/store";
+import { ZONES, stallCodes, zoneMembers } from "@/lib/stall";
+
+const BOXES: Record<Zone, { x: number; y: number; w: number; h: number }> = {
+  barat: { x: 0, y: 0, w: 112, h: 190 },
+  pusat: { x: 124, y: 0, w: 232, h: 190 },
+  timur: { x: 368, y: 0, w: 112, h: 190 },
+  selatan: { x: 0, y: 202, w: 480, h: 98 },
+};
+
+const LABEL_H = 26;
+const PAD = 8;
+const GAP = 6;
+
+type Props = {
+  places: Place[];
+  visibleIds?: Set<string>;
+  currentId?: string;
+  label: string;
+};
+
+export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
+  const pid = useId().replace(/:/g, "");
+  const codes = stallCodes(places);
+
+  return (
+    <svg className="plan" viewBox="0 0 480 300" role="group" aria-label={label}>
+      <defs>
+        <pattern id={pid} width="12" height="10" patternUnits="userSpaceOnUse">
+          <rect width="6" height="10" className="awn-a" />
+          <rect x="6" width="6" height="10" className="awn-b" />
+        </pattern>
+      </defs>
+      {ZONES.map((zone) => {
+        const box = BOXES[zone.id];
+        const members = zoneMembers(places, zone.id);
+        const innerW = box.w - PAD * 2;
+        const innerH = box.h - LABEL_H - PAD;
+        const n = Math.max(1, members.length);
+        const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * innerW) / innerH))));
+        const rows = Math.ceil(n / cols);
+        const tw = (innerW - GAP * (cols - 1)) / cols;
+        const th = (innerH - GAP * (rows - 1)) / rows;
+        const ah = Math.min(14, th * 0.28);
+        return (
+          <g key={zone.id}>
+            <rect className="zone-box" x={box.x + 1} y={box.y + 1} width={box.w - 2} height={box.h - 2} />
+            <text className="zone-label" x={box.x + PAD} y={box.y + 18}>
+              {zone.label}
+            </text>
+            {members.map((p, i) => {
+              const x = box.x + PAD + (i % cols) * (tw + GAP);
+              const y = box.y + LABEL_H + Math.floor(i / cols) * (th + GAP);
+              const dim = visibleIds ? !visibleIds.has(p.id) : false;
+              const here = p.id === currentId;
+              return (
+                <Link key={p.id} href={`/place/${p.id}`} aria-label={`${codes[p.id]}, ${p.name}`} aria-current={here ? "page" : undefined}>
+                  <g className={`tile${dim ? " tile-dim" : ""}${here ? " tile-here" : ""}`}>
+                    <title>{`${codes[p.id]} ${p.name}`}</title>
+                    <rect className="tile-body" x={x} y={y} width={tw} height={th} />
+                    <rect className="tile-awning" x={x} y={y} width={tw} height={ah} fill={`url(#${pid})`} />
+                    <text className="tile-code" x={x + tw / 2} y={y + th - 10} textAnchor="middle">
+                      {codes[p.id]}
+                    </text>
+                  </g>
+                </Link>
+              );
+            })}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

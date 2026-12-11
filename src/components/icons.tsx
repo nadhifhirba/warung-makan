@@ -1,6 +1,4 @@
-type IconProps = { size?: number; className?: string };
-
-export function SearchIcon({ size = 18, className }: IconProps) {
+export function ArrowIcon({ size = 22 }: { size?: number }) {
   return (
     <svg
       width={size}
@@ -12,10 +10,8 @@ export function SearchIcon({ size = 18, className }: IconProps) {
       strokeLinecap="square"
       aria-hidden="true"
       focusable="false"
-      className={className}
     >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.6-3.6" />
+      <path d="M4 12h15M13 6l6 6-6 6" />
     </svg>
   );
 }

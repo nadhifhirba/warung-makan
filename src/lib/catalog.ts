@@ -36,41 +36,19 @@ export const TAG_META: Record<FoodTag, { label: string; hint: string }> = {
   malam: { label: "Malam", hint: "Buru-buru cari yang buka sampai larut." },
 };
 
-export const FEELING_PRESETS = [
-  {
-    label: "Yang anget-anget",
-    tags: ["sarapan", "soto", "bakso", "nasi"],
-    query: "lagi pengen yang anget dan bikin badan santai",
-    helper: "Bubur, soto, bakso, atau nasi hangat.",
-  },
-  {
-    label: "Yang pedes nampol",
-    tags: ["pedas", "sate", "mie", "malam"],
-    query: "yang pedesnya berasa sampai keringetan",
-    helper: "Taichan, mie pedas, sate, dan cemilan larut malam.",
-  },
-  {
-    label: "Yang manis-manis",
-    tags: ["manis", "martabak", "jajanan", "kopi"],
-    query: "butuh yang manis buat naikin mood",
-    helper: "Martabak, roti bakar, dan teman kopi santai.",
-  },
-  {
-    label: "Yang gurih berlemak",
-    tags: ["nasi", "ayam", "gorengan", "sate"],
-    query: "yang gurih, padat, dan bikin puas",
-    helper: "Nasi uduk, ayam, sate, sama gorengan panas.",
-  },
-  {
-    label: "Yang seger-seger",
-    tags: ["kopi", "sarapan", "soto", "seafood"],
-    query: "yang segar, ringan, dan enak diajak santai",
-    helper: "Kopi, sarapan awal, atau seafood buat rame-rame.",
-  },
+export const MOODS = [
+  { label: "Yang anget-anget", tag: "sarapan" },
+  { label: "Yang pedes nampol", tag: "pedas" },
+  { label: "Yang manis-manis", tag: "manis" },
+  { label: "Buat begadang", tag: "malam" },
 ] as const;
 
+const MOOD_TAGS: readonly string[] = MOODS.map((m) => m.tag);
+
+export const JENIS_TAGS = FOOD_TAGS.filter((t) => !MOOD_TAGS.includes(t));
+
 export function formatPriceRange(priceRange: number) {
-  const safe = Math.min(4, Math.max(1, Math.round(priceRange || 1)));
+  const safe = Math.min(3, Math.max(1, Math.round(priceRange || 1)));
   return Array.from({ length: safe }, () => "Rp").join("");
 }
 
