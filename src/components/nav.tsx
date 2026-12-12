@@ -13,9 +13,10 @@ export function Nav() {
   return (
     <nav className="nav" aria-label="Navigasi utama">
       {items.map((item) => {
-        const active = item.href === "/" ? pathname === "/" || pathname.startsWith("/place") : pathname === item.href;
+        const current =
+          pathname === item.href ? "page" : item.href === "/" && pathname.startsWith("/place") ? "true" : undefined;
         return (
-          <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>
+          <Link key={item.href} href={item.href} aria-current={current}>
             {item.label}
           </Link>
         );

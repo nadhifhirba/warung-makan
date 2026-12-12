@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { seedReviews, type Review } from "./details";
 import { seedPlaces, seedVotes } from "./seed";
 
 export type Zone = "pusat" | "selatan" | "barat" | "timur";
@@ -32,6 +33,8 @@ type PlaceInput = Omit<Place, "id" | "createdAt"> & {
 type FoodStore = {
   places: Place[];
   votes: Record<string, number>;
+  reviews: Record<string, Review[]>;
+  addReview: (id: string, review: { name: string; rating: number; text: string }) => Review;
   addPlace: (place: PlaceInput) => Place;
   removePlace: (id: string) => void;
   updatePlace: (id: string, updates: Partial<Omit<Place, "id" | "createdAt">>) => void;
@@ -48,6 +51,29 @@ export const useFoodStore = create<FoodStore>()(
     (set, get) => ({
       places: seedPlaces,
       votes: seedVotes,
+      reviews: seedReviews,
+      addReview: (id, input) => {
+        const review: Review = {
+          id: `${id}-${Date.now()}`,
+          name: input.name.trim() || "Pembeli",
+          rating: Math.min(5, Math.max(1, Math.round(input.rating))),
+          text: input.text.trim(),
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => {
+          const count = state.votes[id] ?? 0;
+          return {
+            reviews: { ...state.reviews, [id]: [review, ...(state.reviews[id] ?? [])] },
+            votes: { ...state.votes, [id]: count + 1 },
+            places: state.places.map((place) =>
+              place.id === id
+                ? { ...place, rating: Math.round(((place.rating * count + review.rating) / (count + 1)) * 10) / 10 }
+                : place,
+            ),
+          };
+        });
+        return review;
+      },
       addPlace: (place) => {
         const newPlace: Place = {
           ...place,
@@ -105,7 +131,7 @@ export const useFoodStore = create<FoodStore>()(
     {
       name: "warung-makan-by-feeling",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ places: state.places, votes: state.votes }),
+      partialize: (state) => ({ places: state.places, votes: state.votes, reviews: state.reviews }),
       version: 2,
     },
   ),

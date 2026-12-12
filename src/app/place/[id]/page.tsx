@@ -2,25 +2,38 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { MarketPlan } from "@/components/market-plan";
 import { PriceTiers } from "@/components/price-tiers";
 import { TAG_META } from "@/lib/catalog";
+import { DETAILS, formatRupiah, openState } from "@/lib/details";
 import { formatCount, formatDate, formatRating } from "@/lib/format";
 import { PRICE_TIERS, hasPhoto, placeArea, placeZone, priceTier, stallCodes, zoneInfo, zoneMembers } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
+
+const REVIEW_MAX = 280;
 
 export default function PlaceDetailPage() {
   const params = useParams<{ id: string }>();
   const places = useFoodStore((state) => state.places);
   const place = places.find((item) => item.id === params.id);
   const voteCount = useFoodStore((state) => state.votes[params.id] ?? 0);
-  const vote = useFoodStore((state) => state.vote);
-  const unvote = useFoodStore((state) => state.unvote);
+  const reviews = useFoodStore((state) => state.reviews[params.id]);
+  const addReview = useFoodStore((state) => state.addReview);
   const removePlace = useFoodStore((state) => state.removePlace);
-  const [hasVoted, setHasVoted] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const [stars, setStars] = useState(0);
+  const [text, setText] = useState("");
+  const [author, setAuthor] = useState("");
+  const [tried, setTried] = useState(false);
+  const [thanks, setThanks] = useState("");
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNow(Date.now());
+  }, []);
 
   const codes = useMemo(() => stallCodes(places), [places]);
 
@@ -50,14 +63,30 @@ export default function PlaceDetailPage() {
   const own = place.submittedBy === "Kamu";
   const tier = PRICE_TIERS[priceTier(place.priceRange) - 1];
 
-  const toggleVote = () => {
-    if (hasVoted) {
-      unvote(place.id);
-      setHasVoted(false);
-      return;
-    }
-    vote(place.id);
-    setHasVoted(true);
+  const detail = DETAILS[place.id];
+  const written = reviews ?? [];
+  const reviewErrors = {
+    stars: stars === 0 ? "Pilih bintang 1 sampai 5." : "",
+    text:
+      text.trim().length > REVIEW_MAX
+        ? `Ulasan maksimal ${REVIEW_MAX} huruf, sekarang ${text.trim().length}.`
+        : text.trim().length > 0 && text.trim().length < 10
+          ? "Tulis minimal 10 huruf, atau kosongkan."
+          : "",
+    author: author.trim().length > 30 ? "Nama maksimal 30 huruf." : "",
+  };
+  const reviewValid = !reviewErrors.stars && !reviewErrors.text && !reviewErrors.author;
+
+  const submitReview = (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (!reviewValid) return;
+    addReview(place.id, { name: author, rating: stars, text });
+    setThanks(`Terima kasih. Ulasan ${stars} bintang tercatat, rating kios ikut dihitung ulang.`);
+    setWriting(false);
+    setStars(0);
+    setText("");
+    setTried(false);
   };
 
   const handleShare = () => {
@@ -109,22 +138,146 @@ export default function PlaceDetailPage() {
           <p className="hint">
             {tier.label}: {tier.note}.
           </p>
+          <div className="place-block">
+            <h2 className="side-title">Jam buka</h2>
+            {detail ? (
+              <p>
+                <b>
+                  {detail.hours.open} sampai {detail.hours.close} WIB
+                </b>
+                {now !== null ? <span className="open-state">. {openState(detail.hours, now)}.</span> : "."}
+                {detail.hours.note ? <span className="hint-inline"> {detail.hours.note}.</span> : null}
+              </p>
+            ) : (
+              <p className="hint">Jam buka belum diisi pemilik kios.</p>
+            )}
+          </div>
+
+          <div className="place-block">
+            <h2 className="side-title">Menu</h2>
+            {detail ? (
+              <ul className="menu">
+                {detail.menu.map((item) => (
+                  <li key={item.name} className="menu-item">
+                    <span>{item.name}</span>
+                    <span className="menu-dots" aria-hidden="true" />
+                    <b>{formatRupiah(item.price)}</b>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="hint">Menu belum diisi pemilik kios.</p>
+            )}
+          </div>
+
           <div className="actions">
-            <button
-              type="button"
-              onClick={toggleVote}
-              aria-pressed={hasVoted}
-              className={hasVoted ? "btn" : "btn btn-primary"}
-            >
-              {hasVoted ? "Batalkan ulasan" : "Tambah ulasan"}
-            </button>
+            {!writing ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setWriting(true);
+                  setThanks("");
+                }}
+                className="btn btn-primary"
+              >
+                Tulis ulasan
+              </button>
+            ) : null}
             <button type="button" onClick={handleShare} className="btn">
               Bagikan ke WhatsApp
             </button>
           </div>
-          <p className="hint" aria-live="polite">
-            {hasVoted ? "Ulasanmu tercatat. Ketuk lagi untuk membatalkan." : "Satu ketukan, satu ulasan."}
-          </p>
+          {thanks ? (
+            <p className="hint" role="status">
+              {thanks}
+            </p>
+          ) : null}
+
+          {writing ? (
+            <form className="review-form" onSubmit={submitReview} noValidate>
+              <fieldset className="stars">
+                <legend className="label">Bintang untuk {place.name}</legend>
+                <div className="stars-row">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <label key={n} className="star">
+                      <input
+                        type="radio"
+                        name="stars"
+                        value={n}
+                        checked={stars === n}
+                        onChange={() => setStars(n)}
+                      />
+                      <span>{n}</span>
+                    </label>
+                  ))}
+                </div>
+                {tried && reviewErrors.stars ? <p className="err">{reviewErrors.stars}</p> : null}
+              </fieldset>
+              <label className="label" htmlFor="r-text">
+                Komentar singkat, boleh kosong
+              </label>
+              <textarea
+                id="r-text"
+                className="field"
+                rows={3}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Misalnya: kuahnya gurih, antre sepuluh menit"
+                aria-invalid={reviewErrors.text ? true : undefined}
+              />
+              <p className={reviewErrors.text ? "err" : "hint"}>
+                {reviewErrors.text || `${text.trim().length} dari ${REVIEW_MAX} huruf.`}
+              </p>
+              <label className="label" htmlFor="r-name">
+                Nama, boleh kosong
+              </label>
+              <input
+                id="r-name"
+                className="field"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                placeholder="Pembeli"
+                aria-invalid={reviewErrors.author ? true : undefined}
+              />
+              {reviewErrors.author ? <p className="err">{reviewErrors.author}</p> : null}
+              <div className="actions">
+                <button type="submit" className="btn btn-primary">
+                  Kirim ulasan
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setWriting(false);
+                    setTried(false);
+                  }}
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          ) : null}
+
+          <div className="place-block">
+            <h2 className="side-title">Ulasan tertulis</h2>
+            <p className="hint">
+              {formatCount(written.length)} ulasan dengan komentar dari {formatCount(voteCount)} ulasan.
+            </p>
+            {written.length > 0 ? (
+              <ul className="reviews">
+                {written.map((r) => (
+                  <li key={r.id} className="review">
+                    <p className="review-head">
+                      <b>{r.name}</b>
+                      <span className="review-stars">{r.rating} dari 5</span>
+                      <span className="review-date">{formatDate(r.createdAt)}</span>
+                    </p>
+                    {r.text ? <p>{r.text}</p> : <p className="hint">Tanpa komentar.</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </section>
 
         <aside className="side">

@@ -107,6 +107,19 @@ export default function HomePage() {
   const visibleIds = useMemo(() => new Set(results.map((p) => p.id)), [results]);
   const filtering = query.trim() !== "" || activeMoods.length > 0 || activeTags.length > 0;
 
+  const hasQuery = query.trim() !== "";
+  const hasChips = activeMoods.length > 0 || activeTags.length > 0;
+  const shownQuery = query.trim().slice(0, MAX_QUERY);
+  const emptyCopy = tooLong
+    ? "Pencarian terlalu panjang."
+    : hasQuery && hasChips
+      ? `“${shownQuery}” tidak ada di mood atau jenis yang dipilih. Hapus salah satu penyaring atau ganti kata.`
+      : hasQuery
+        ? `Tidak ada kios atau jenis makanan bernama “${shownQuery}”. Coba kata lain, misalnya soto, sate, atau kopi.`
+        : hasChips
+          ? "Tidak ada kios dengan semua mood dan jenis yang dipilih. Coba kurangi pilihan."
+          : "Belum ada kios di denah.";
+
   const clearFilters = () => {
     setQuery("");
     setActiveMoods([]);
@@ -213,7 +226,7 @@ export default function HomePage() {
           <h2 className="display list-count" aria-live="polite">
             {formatCount(results.length)}&nbsp;kios
           </h2>
-          {filtering ? (
+          {filtering && results.length > 0 ? (
             <button type="button" className="btn btn-clear" onClick={clearFilters}>
               Hapus filter
             </button>
@@ -262,22 +275,15 @@ export default function HomePage() {
       ) : (
         <section className="shell empty">
           <p className="empty-title">Tidak ada kios yang cocok</p>
-          <p>
-            {tooLong
-              ? "Pencarian terlalu panjang."
-              : filtering
-                ? "Coba kurangi mood atau jenis yang dipilih."
-                : "Belum ada kios di denah."}
-          </p>
-          <button type="button" className="btn" onClick={clearFilters}>
-            Hapus filter
-          </button>
+          <p>{emptyCopy}</p>
+          {filtering ? (
+            <button type="button" className="btn" onClick={clearFilters}>
+              {hasQuery && !hasChips ? "Hapus pencarian" : "Hapus filter"}
+            </button>
+          ) : null}
         </section>
       )}
 
-      <section className="shell plan-after" aria-label="Denah pasar">
-        {plan}
-      </section>
     </div>
   );
 }

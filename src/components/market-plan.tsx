@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import type { Place, Zone } from "@/lib/store";
 import { ZONES, stallCodes, zoneMembers } from "@/lib/stall";
@@ -25,6 +27,21 @@ type Props = {
 export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
   const pid = useId().replace(/:/g, "");
   const codes = stallCodes(places);
+  const [shown, setShown] = useState<{ id: string; x: number; y: number; w: number } | null>(null);
+  const shownPlace = shown ? places.find((p) => p.id === shown.id) : undefined;
+  const tagText = shownPlace ? `${codes[shownPlace.id]} ${shownPlace.name}` : "";
+  const textRef = useRef<SVGTextElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const b = el.getBBox();
+    setBox({ w: b.width, h: b.height });
+  }, [tagText]);
+  const tagW = (box.w || tagText.length * 7.4) + 20;
+  const tagH = (box.h || 18) + 10;
+  const tagX = shown ? Math.min(480 - tagW - 2, Math.max(2, shown.x + shown.w / 2 - tagW / 2)) : 0;
+  const tagY = shown ? (shown.y > tagH + 6 ? shown.y - tagH - 6 : shown.y + 8) : 0;
 
   return (
     <svg className="plan" viewBox="0 0 480 300" role="group" aria-label={label}>
@@ -57,7 +74,16 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
               const dim = visibleIds ? !visibleIds.has(p.id) : false;
               const here = p.id === currentId;
               return (
-                <Link key={p.id} href={`/place/${p.id}`} aria-label={`${codes[p.id]}, ${p.name}`} aria-current={here ? "page" : undefined}>
+                <Link
+                  key={p.id}
+                  href={`/place/${p.id}`}
+                  aria-label={`${codes[p.id]}, ${p.name}`}
+                  aria-current={here ? "page" : undefined}
+                  onMouseEnter={() => setShown({ id: p.id, x, y, w: tw })}
+                  onMouseLeave={() => setShown((s) => (s?.id === p.id ? null : s))}
+                  onFocus={() => setShown({ id: p.id, x, y, w: tw })}
+                  onBlur={() => setShown((s) => (s?.id === p.id ? null : s))}
+                >
                   <g className={`tile${dim ? " tile-dim" : ""}${here ? " tile-here" : ""}`}>
                     <title>{`${codes[p.id]} ${p.name}`}</title>
                     <rect className="tile-body" x={x} y={y} width={tw} height={th} />
@@ -72,6 +98,14 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
           </g>
         );
       })}
+      {shown && shownPlace ? (
+        <g className="plan-tag" aria-hidden="true" pointerEvents="none">
+          <rect x={tagX} y={tagY} width={tagW} height={tagH} rx={2} />
+          <text ref={textRef} x={tagX + 10} y={tagY + tagH / 2} dominantBaseline="central">
+            {tagText}
+          </text>
+        </g>
+      ) : null}
     </svg>
   );
 }
