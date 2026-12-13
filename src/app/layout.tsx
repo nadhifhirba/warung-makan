@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SwRegister } from '@/components/sw-register';
 import Link from "next/link";
 import localFont from "next/font/local";
 import { type ReactNode } from "react";
@@ -24,6 +25,8 @@ const grotesk = localFont({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'Pasar' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
   title: "Pasar: denah kuliner Jakarta, kios per kios",
   description: "Daftar 15 kios makan Jakarta di satu denah. Pilih mood atau jenis, lihat harganya, lalu jalan ke kios yang cocok.",
   openGraph: {
@@ -33,6 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: 'cover',
   width: "device-width",
   initialScale: 1,
   themeColor: "#141413",
@@ -42,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" className={`${anton.variable} ${grotesk.variable}`} suppressHydrationWarning>
       <body>
+        <SwRegister />
         <a href="#main" className="skip-link">
           Langsung ke konten
         </a>
