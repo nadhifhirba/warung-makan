@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { PlusIcon } from "@/components/icons";
+
 const items = [
   { href: "/", label: "Denah" },
   { href: "/about", label: "Tentang" },
@@ -21,7 +23,8 @@ export function Nav() {
           </Link>
         );
       })}
-      <Link href="/add" className="btn btn-primary nav-cta" aria-current={pathname === "/add" ? "page" : undefined}>
+      <Link href="/add" className="nav-add" aria-current={pathname === "/add" ? "page" : undefined}>
+        <PlusIcon />
         Daftarkan kios
       </Link>
     </nav>

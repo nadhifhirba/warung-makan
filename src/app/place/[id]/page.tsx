@@ -35,6 +35,10 @@ export default function PlaceDetailPage() {
     setNow(Date.now());
   }, []);
 
+  useEffect(() => {
+    if (place) document.title = `${place.name} · Pasar`;
+  }, [place]);
+
   const codes = useMemo(() => stallCodes(places), [places]);
 
   const shareText = useMemo(() => {
@@ -131,7 +135,7 @@ export default function PlaceDetailPage() {
             <div className="fact">
               <dt>Harga per orang</dt>
               <dd>
-                <PriceTiers range={place.priceRange} />
+                <PriceTiers range={place.priceRange} showLabel={false} />
               </dd>
             </div>
           </dl>

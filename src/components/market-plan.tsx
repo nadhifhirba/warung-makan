@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { Place, Zone } from "@/lib/store";
 import { ZONES, stallCodes, zoneMembers } from "@/lib/stall";
@@ -27,9 +27,10 @@ type Props = {
 export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
   const pid = useId().replace(/:/g, "");
   const codes = stallCodes(places);
-  const [shown, setShown] = useState<{ id: string; x: number; y: number; w: number } | null>(null);
+  const [shown, setShown] = useState<{ id: string; x: number; y: number; w: number; touch?: boolean } | null>(null);
+  const lastPointer = useRef("mouse");
   const shownPlace = shown ? places.find((p) => p.id === shown.id) : undefined;
-  const tagText = shownPlace ? `${codes[shownPlace.id]} ${shownPlace.name}` : "";
+  const tagText = shownPlace ? `${codes[shownPlace.id]} ${shownPlace.name}${shown?.touch ? ", ketuk lagi" : ""}` : "";
   const textRef = useRef<SVGTextElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -69,6 +70,7 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
               {zone.label}
             </text>
             {members.map((p, i) => {
+              const order = ZONES.findIndex((z) => z.id === zone.id) * 6 + i;
               const x = box.x + PAD + (i % cols) * (tw + GAP);
               const y = box.y + LABEL_H + Math.floor(i / cols) * (th + GAP);
               const dim = visibleIds ? !visibleIds.has(p.id) : false;
@@ -79,12 +81,24 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
                   href={`/place/${p.id}`}
                   aria-label={`${codes[p.id]}, ${p.name}`}
                   aria-current={here ? "page" : undefined}
+                  onPointerDown={(event) => {
+                    lastPointer.current = event.pointerType;
+                  }}
+                  onClick={(event) => {
+                    if (lastPointer.current !== "touch" || (shown?.id === p.id && shown.touch)) return;
+                    event.preventDefault();
+                    setShown({ id: p.id, x, y, w: tw, touch: true });
+                  }}
                   onMouseEnter={() => setShown({ id: p.id, x, y, w: tw })}
-                  onMouseLeave={() => setShown((s) => (s?.id === p.id ? null : s))}
+                  onMouseLeave={() => setShown((s) => (s?.id === p.id && !s.touch ? null : s))}
                   onFocus={() => setShown({ id: p.id, x, y, w: tw })}
-                  onBlur={() => setShown((s) => (s?.id === p.id ? null : s))}
+                  onBlur={() => setShown((s) => (s?.id === p.id && !s.touch ? null : s))}
                 >
-                  <g className={`tile${dim ? " tile-dim" : ""}${here ? " tile-here" : ""}`}>
+                  <g
+                    key={dim ? "dim" : "lit"}
+                    className={`tile${dim ? " tile-dim" : ""}${here ? " tile-here" : ""}${shown?.id === p.id ? " tile-picked" : ""}`}
+                    style={{ "--i": order } as CSSProperties}
+                  >
                     <title>{`${codes[p.id]} ${p.name}`}</title>
                     <rect className="tile-body" x={x} y={y} width={tw} height={th} />
                     <rect className="tile-awning" x={x} y={y} width={tw} height={ah} fill={`url(#${pid})`} />

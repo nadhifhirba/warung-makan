@@ -28,7 +28,7 @@ const grotesk = localFont({
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Pasar', statusBarStyle: 'default' },
   icons: { apple: '/icons/apple-touch-icon.png' },
-  title: "Pasar: denah kuliner Jakarta, kios per kios",
+  title: { default: 'Denah · Pasar', template: '%s · Pasar' },
   description: "Daftar 15 kios makan Jakarta di satu denah. Pilih mood atau jenis, lihat harganya, lalu jalan ke kios yang cocok.",
   openGraph: {
     title: "Pasar: denah kuliner Jakarta",

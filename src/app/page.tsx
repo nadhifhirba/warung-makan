@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 
-import { ArrowIcon } from "@/components/icons";
+import { ArrowIcon, ChevronIcon, FilterIcon } from "@/components/icons";
 import { MarketPlan } from "@/components/market-plan";
 import { PriceTiers } from "@/components/price-tiers";
 import { JENIS_TAGS, MOODS, TAG_META, normalizeText } from "@/lib/catalog";
-import { formatCount, formatRating } from "@/lib/format";
+import { formatCount, formatDate, formatRating } from "@/lib/format";
 import { PRICE_TIERS, placeArea, planOrder, stallCodes } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
 import type { Place } from "@/lib/store";
 
 const SORTS = [
-  { id: "denah", label: "Urutan denah" },
+  { id: "denah", label: "Denah" },
   { id: "rating", label: "Rating" },
   { id: "newest", label: "Terbaru" },
   { id: "votes", label: "Ulasan" },
@@ -27,7 +27,7 @@ function toggleValue(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
-function Row({ place, code, votes }: { place: Place; code: string; votes: number }) {
+function Row({ place, code, votes, showDate }: { place: Place; code: string; votes: number; showDate: boolean }) {
   const kinds = place.tags
     .slice(0, 2)
     .map((t) => TAG_META[t as keyof typeof TAG_META]?.label ?? t)
@@ -40,6 +40,7 @@ function Row({ place, code, votes }: { place: Place; code: string; votes: number
           <span className="row-title display">{place.name}</span>
           <span className="row-sub">
             {placeArea(place)}. {kinds}.
+            {showDate ? <span className="row-date"> Masuk denah {formatDate(place.createdAt)}.</span> : null}
           </span>
         </span>
         <span className="fig">
@@ -181,8 +182,12 @@ export default function HomePage() {
           aria-controls="filter-panel"
           onClick={() => setPanelOpen((v) => !v)}
         >
-          {panelOpen ? "Tutup penyaring" : "Saring mood dan jenis"}
-          {activeMoods.length + activeTags.length > 0 ? ` (${activeMoods.length + activeTags.length} dipilih)` : ""}
+          <FilterIcon />
+          <span className="filter-toggle-text">
+            {panelOpen ? "Tutup penyaring" : "Saring mood dan jenis"}
+            {activeMoods.length + activeTags.length > 0 ? ` (${activeMoods.length + activeTags.length} dipilih)` : ""}
+          </span>
+          <ChevronIcon up={panelOpen} />
         </button>
         <div id="filter-panel" className={panelOpen ? "filter-panel is-open" : "filter-panel"}>
         <div className="filter-row">
@@ -261,7 +266,7 @@ export default function HomePage() {
           </div>
           <ol className="rows">
             {results.map((place) => (
-              <Row key={place.id} place={place} code={codes[place.id]} votes={votes[place.id] ?? 0} />
+              <Row key={place.id} place={place} code={codes[place.id]} votes={votes[place.id] ?? 0} showDate={sortKey === "newest"} />
             ))}
           </ol>
           <p className="price-key">
