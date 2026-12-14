@@ -4,6 +4,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { type ReactNode } from "react";
 
+import { Mark, Wordmark } from "@/components/logo";
 import { Nav } from "@/components/nav";
 import "./globals.css";
 
@@ -53,21 +54,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <header className="bar">
           <div className="shell bar-in">
             <Link href="/" className="wordmark" aria-label="Pasar, ke denah">
-              <svg className="wordmark-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-                <defs>
-                  <clipPath id="mark-bowl">
-                    <path d="M13 3h6a9 9 0 0 1 0 18h-6z" />
-                  </clipPath>
-                </defs>
-                <rect x="4" y="3" width="9" height="26" fill="#fbfcf9" />
-                <path d="M13 3h6a9 9 0 0 1 0 18h-6z" fill="#fbfcf9" />
-                <g clipPath="url(#mark-bowl)">
-                  <rect x="13" y="3" width="5" height="18" fill="#c8282b" />
-                  <rect x="23" y="3" width="5" height="18" fill="#c8282b" />
-                </g>
-                <path d="M13 21h15l-2 3.5-3-2-3 2-3-2-3 2z" fill="#f2b705" />
-              </svg>
-              Pasar
+              <Mark className="wordmark-mark" />
+              <Wordmark className="wordmark-word" />
             </Link>
             <Nav />
           </div>

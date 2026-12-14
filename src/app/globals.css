@@ -112,11 +112,18 @@ main > div > section:not(.field-hero) :focus-visible,
   align-items: center;
   gap: 8px;
   min-height: var(--tap);
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  text-transform: uppercase;
   text-decoration: none;
-  letter-spacing: 0.02em;
+}
+.wordmark-mark {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.wordmark-word {
+  display: block;
+  height: 24px;
+  width: auto;
 }
 .nav {
   display: flex;
@@ -1012,9 +1019,8 @@ a:focus-visible .tile-body {
   .hero-main {
     gap: 20px;
   }
-  .wordmark {
-    font-size: 1.25rem;
-    gap: 8px;
+  .wordmark-word {
+    height: 17px;
   }
   .wordmark-mark {
     width: 28px;
