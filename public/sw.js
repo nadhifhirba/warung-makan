@@ -1,5 +1,5 @@
 // Bump VERSION whenever icons or the offline page change; they are cached until it moves.
-const VERSION = 'warung-makan-v3';
+const VERSION = 'warung-makan-v4';
 const SHELL = ['/', '/offline'];
 
 self.addEventListener('install', (event) => {
