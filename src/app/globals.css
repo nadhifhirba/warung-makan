@@ -551,6 +551,7 @@ a:focus-visible .tile-body {
   min-height: 44px;
   padding: 4px 6px;
   font-size: 1.5rem;
+  white-space: nowrap;
 }
 .row-name {
   display: grid;
@@ -1021,6 +1022,10 @@ a:focus-visible .tile-body {
   }
   .colhead {
     display: none;
+  }
+  .code-plate {
+    padding: 4px 3px;
+    font-size: 1.2rem;
   }
   .row {
     grid-template-columns: 56px 72px 84px minmax(0, 1fr) 28px;
