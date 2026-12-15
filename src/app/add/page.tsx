@@ -298,7 +298,7 @@ export default function AddPlacePage() {
               </span>
             </div>
             <div className="sign-name display">{previewName}</div>
-            <div className="sign-price">{tier.label}</div>
+            <div className="karton sign-price">{tier.label}</div>
           </div>
           <p className="board-desc">{form.description.trim() || "Deskripsi belum diisi."}</p>
         </aside>

@@ -1,16 +1,14 @@
 import { priceLabel, priceTier } from "@/lib/stall";
 
+const HAND = ["< 25rb", "25-50rb", "50rb +"];
+
 export function PriceTiers({ range, showLabel = true }: { range: number; showLabel?: boolean }) {
   const on = priceTier(range);
   const label = priceLabel(range);
   return (
     <span className="price">
-      <span className="tiers" aria-hidden="true">
-        {[1, 2, 3].map((n) => (
-          <span key={n} className={n > on ? "tier-off" : undefined}>
-            Rp
-          </span>
-        ))}
+      <span className="karton price-tag" aria-hidden="true">
+        {HAND[on - 1]}
       </span>
       {showLabel ? <span className="price-label">{label}</span> : null}
       <span className="sr-only">

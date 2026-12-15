@@ -15,13 +15,17 @@ const anton = localFont({
   display: "swap",
 });
 
-const grotesk = localFont({
-  src: [
-    { path: "./fonts/space-grotesk-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/space-grotesk-latin-500-normal.woff2", weight: "500" },
-    { path: "./fonts/space-grotesk-latin-700-normal.woff2", weight: "700" },
-  ],
-  variable: "--font-grotesk",
+const text = localFont({
+  src: "./fonts/schibsted-grotesk-latin-wght-normal.woff2",
+  weight: "400 900",
+  variable: "--font-text",
+  display: "swap",
+});
+
+const hand = localFont({
+  src: "./fonts/mansalva-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--font-hand",
   display: "swap",
 });
 
@@ -40,12 +44,12 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   width: "device-width",
   initialScale: 1,
-  themeColor: "#141413",
+  themeColor: "#1b1713",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="id" className={`${anton.variable} ${grotesk.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`${anton.variable} ${text.variable} ${hand.variable}`} suppressHydrationWarning>
       <body>
         <SwRegister />
         <a href="#main" className="skip-link">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { Place, Zone } from "@/lib/store";
 import { ZONES, stallCodes, zoneMembers } from "@/lib/stall";
@@ -25,7 +25,6 @@ type Props = {
 };
 
 export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
-  const pid = useId().replace(/:/g, "");
   const codes = stallCodes(places);
   const [shown, setShown] = useState<{ id: string; x: number; y: number; w: number; touch?: boolean } | null>(null);
   const lastPointer = useRef("mouse");
@@ -46,12 +45,6 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
 
   return (
     <svg className="plan" viewBox="0 0 480 300" role="group" aria-label={label}>
-      <defs>
-        <pattern id={pid} width="12" height="10" patternUnits="userSpaceOnUse">
-          <rect width="6" height="10" className="awn-a" />
-          <rect x="6" width="6" height="10" className="awn-b" />
-        </pattern>
-      </defs>
       {ZONES.map((zone) => {
         const box = BOXES[zone.id];
         const members = zoneMembers(places, zone.id);
@@ -101,7 +94,7 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
                   >
                     <title>{`${codes[p.id]} ${p.name}`}</title>
                     <rect className="tile-body" x={x} y={y} width={tw} height={th} />
-                    <rect className="tile-awning" x={x} y={y} width={tw} height={ah} fill={`url(#${pid})`} />
+                    <rect className="tile-awning" x={x} y={y} width={tw} height={ah} />
                     <text className="tile-code" x={x + tw / 2} y={y + th - 10} textAnchor="middle">
                       {codes[p.id]}
                     </text>

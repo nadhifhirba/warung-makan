@@ -35,7 +35,7 @@ function Row({ place, code, votes, showDate }: { place: Place; code: string; vot
   return (
     <li className="row-item">
       <Link href={`/place/${place.id}`} className="row">
-        <span className="code-plate">{code}</span>
+        <span className="karton code-plate">{code}</span>
         <span className="row-name">
           <span className="row-title display">{place.name}</span>
           <span className="row-sub">
@@ -140,7 +140,7 @@ export default function HomePage() {
         <div className="shell hero-grid">
           <div className="hero-main">
             <h1 id="home-title" className="display hero-title">
-              Lapar?
+              <span className="hand-red">Lapar?</span>
               <br />
               Keliling pasar dulu.
             </h1>

@@ -165,7 +165,7 @@ export default function PlaceDetailPage() {
                   <li key={item.name} className="menu-item">
                     <span>{item.name}</span>
                     <span className="menu-dots" aria-hidden="true" />
-                    <b>{formatRupiah(item.price)}</b>
+                    <b className="karton menu-price">{formatRupiah(item.price)}</b>
                   </li>
                 ))}
               </ul>
