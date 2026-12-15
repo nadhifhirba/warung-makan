@@ -304,7 +304,7 @@ export default function AddPlacePage() {
         </aside>
 
         <div className="submit-row">
-          <button type="submit" className="btn btn-primary" aria-describedby="submit-note">
+          <button type="submit" className="btn btn-primary" aria-describedby="submit-note" disabled={!valid}>
             Daftarkan kios
           </button>
           <p id="submit-note" className="hint" aria-live="polite">

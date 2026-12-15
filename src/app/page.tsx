@@ -76,6 +76,12 @@ export default function HomePage() {
 
   const tooLong = query.trim().length > MAX_QUERY;
   const codes = useMemo(() => stallCodes(places), [places]);
+  const tagCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of places) for (const t of new Set(p.tags ?? [])) counts.set(t, (counts.get(t) ?? 0) + 1);
+    return counts;
+  }, [places]);
+  const countOf = (tag: string) => tagCounts.get(tag) ?? 0;
 
   const results = useMemo(() => {
     let filtered = places;
@@ -202,6 +208,7 @@ export default function HomePage() {
                 aria-pressed={activeMoods.includes(m.tag)}
               >
                 {m.label}
+                <span className="chip-count"> ({countOf(m.tag)})</span>
               </button>
             ))}
           </div>
@@ -218,6 +225,7 @@ export default function HomePage() {
                 aria-pressed={activeTags.includes(tag)}
               >
                 {TAG_META[tag].label}
+                <span className="chip-count"> ({countOf(tag)})</span>
               </button>
             ))}
           </div>
