@@ -174,29 +174,6 @@ export default function PlaceDetailPage() {
             )}
           </div>
 
-          <div className="actions">
-            {!writing ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setWriting(true);
-                  setThanks("");
-                }}
-                className="btn btn-primary"
-              >
-                Tulis ulasan
-              </button>
-            ) : null}
-            <button type="button" onClick={handleShare} className="btn">
-              Bagikan ke WhatsApp
-            </button>
-          </div>
-          {thanks ? (
-            <p className="hint" role="status">
-              {thanks}
-            </p>
-          ) : null}
-
           {writing ? (
             <form className="review-form" onSubmit={submitReview} noValidate>
               <fieldset className="stars">
@@ -214,6 +191,11 @@ export default function PlaceDetailPage() {
                       <span>{n}</span>
                     </label>
                   ))}
+                  {stars > 0 ? (
+                    <span className="stars-said" aria-live="polite">
+                      {stars} dari 5
+                    </span>
+                  ) : null}
                 </div>
                 {tried && reviewErrors.stars ? <p className="err">{reviewErrors.stars}</p> : null}
               </fieldset>
@@ -261,6 +243,30 @@ export default function PlaceDetailPage() {
               </div>
             </form>
           ) : null}
+
+          <div className="actions">
+            {!writing ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setWriting(true);
+                  setThanks("");
+                }}
+                className="btn btn-primary"
+              >
+                Tulis ulasan
+              </button>
+            ) : null}
+            <button type="button" onClick={handleShare} className="btn">
+              Bagikan ke WhatsApp
+            </button>
+          </div>
+          {thanks ? (
+            <p className="hint" role="status">
+              {thanks}
+            </p>
+          ) : null}
+
 
           <div className="place-block">
             <h2 className="side-title">Ulasan tertulis</h2>

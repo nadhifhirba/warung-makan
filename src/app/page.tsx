@@ -230,6 +230,21 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+        {hasChips ? (
+          <div className="filter-live">
+            <p aria-live="polite">
+              <b>{formatCount(results.length)}&nbsp;kios</b> cocok
+            </p>
+            <button
+              type="button"
+              className="btn filter-live-go"
+              onClick={() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            >
+              Lihat daftar
+              <ChevronIcon />
+            </button>
+          </div>
+        ) : null}
         </div>
       </section>
 

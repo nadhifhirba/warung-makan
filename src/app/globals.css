@@ -394,6 +394,9 @@ a:focus-visible .tile-body {
   flex: 1;
   text-align: left;
 }
+.filter-live {
+  display: none;
+}
 .filter-row {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
@@ -1086,6 +1089,33 @@ a:focus-visible .tile-body {
   .filter-panel:not(.is-open) {
     display: none;
   }
+  .filter-live {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 10px 0;
+    border-top: 2px solid var(--ink);
+    background: var(--paper);
+  }
+  .filter-live p {
+    margin: 0;
+    font-size: var(--step-0);
+  }
+  .filter-live b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-2);
+    letter-spacing: 0.01em;
+  }
+  .filter-live-go {
+    gap: 6px;
+    flex: none;
+  }
   .filter-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -1277,6 +1307,12 @@ a:focus-visible .tile-body {
 .star input:focus-visible + span {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
+}
+.stars-said {
+  align-self: center;
+  margin-left: 4px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .review-form .actions {
   margin-top: 10px;

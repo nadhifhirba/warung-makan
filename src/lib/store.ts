@@ -133,6 +133,7 @@ export const useFoodStore = create<FoodStore>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ places: state.places, votes: state.votes, reviews: state.reviews }),
       version: 2,
+      migrate: () => ({ places: seedPlaces, votes: seedVotes, reviews: seedReviews }) as unknown as FoodStore,
     },
   ),
 );
