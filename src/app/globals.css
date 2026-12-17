@@ -1102,19 +1102,10 @@ a:focus-visible .tile-body {
     border-top: 2px solid var(--ink);
     background: var(--paper);
   }
-  .filter-live p {
-    margin: 0;
-    font-size: var(--step-0);
-  }
-  .filter-live b {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--step-2);
-    letter-spacing: 0.01em;
-  }
   .filter-live-go {
     gap: 6px;
-    flex: none;
+    flex: 1 1 auto;
+    justify-content: center;
   }
   .filter-row {
     grid-template-columns: minmax(0, 1fr);
@@ -1128,6 +1119,12 @@ a:focus-visible .tile-body {
   }
 }
 @media (max-width: 520px) {
+  .row {
+    grid-template-columns: 56px 64px 72px minmax(0, 1fr) 28px;
+  }
+  .row > :nth-child(5) {
+    grid-column: 4 / 6;
+  }
   .zone-label {
     font-size: 19px;
   }
@@ -1194,6 +1191,9 @@ a:focus-visible .tile-body {
   .row-title {
     font-size: 1.75rem;
   }
+  .facts {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.4fr);
+  }
   .facts .fact + .fact {
     padding-left: 12px;
   }
@@ -1206,6 +1206,12 @@ a:focus-visible .tile-body {
   }
   .neighbours {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1180px) {
+  .chips-even {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), max-content);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1285,6 +1291,21 @@ a:focus-visible .tile-body {
   gap: 8px;
   margin-top: 6px;
 }
+.star {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.star-word {
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.stars-scale {
+  margin: 6px 0 0;
+}
 .star input {
   position: absolute;
   opacity: 0;
@@ -1309,7 +1330,10 @@ a:focus-visible .tile-body {
   outline-offset: 2px;
 }
 .stars-said {
-  align-self: center;
+  align-self: flex-start;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
   margin-left: 4px;
   font-weight: 700;
   white-space: nowrap;

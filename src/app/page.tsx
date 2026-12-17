@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 
 import { ArrowIcon, ChevronIcon, FilterIcon } from "@/components/icons";
 import { MarketPlan } from "@/components/market-plan";
@@ -53,7 +53,7 @@ function Row({ place, code, votes, showDate }: { place: Place; code: string; vot
         </span>
         <span className="fig fig-price">
           <PriceTiers range={place.priceRange} />
-          <span className="fig-k">harga</span>
+          <span className="sr-only">harga per orang</span>
         </span>
         <span className="row-go">
           <ArrowIcon />
@@ -82,6 +82,10 @@ export default function HomePage() {
     return counts;
   }, [places]);
   const countOf = (tag: string) => tagCounts.get(tag) ?? 0;
+  const jenisByCount = useMemo(
+    () => [...JENIS_TAGS].sort((a, b) => (tagCounts.get(b) ?? 0) - (tagCounts.get(a) ?? 0)),
+    [tagCounts],
+  );
 
   const results = useMemo(() => {
     let filtered = places;
@@ -215,8 +219,8 @@ export default function HomePage() {
         </div>
         <div className="filter-row">
           <h2 className="filter-title">Jenis</h2>
-          <div className="chips">
-            {JENIS_TAGS.map((tag) => (
+          <div className="chips chips-even" style={{ "--cols": Math.ceil(jenisByCount.length / 2) } as CSSProperties}>
+            {jenisByCount.map((tag) => (
               <button
                 key={tag}
                 type="button"
@@ -232,9 +236,6 @@ export default function HomePage() {
         </div>
         {hasChips ? (
           <div className="filter-live">
-            <p aria-live="polite">
-              <b>{formatCount(results.length)}&nbsp;kios</b> cocok
-            </p>
             <button
               type="button"
               className="btn filter-live-go"

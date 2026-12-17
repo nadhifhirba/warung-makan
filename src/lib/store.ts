@@ -132,8 +132,18 @@ export const useFoodStore = create<FoodStore>()(
       name: "warung-makan-by-feeling",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ places: state.places, votes: state.votes, reviews: state.reviews }),
-      version: 2,
-      migrate: () => ({ places: seedPlaces, votes: seedVotes, reviews: seedReviews }) as unknown as FoodStore,
+      version: 3,
+      migrate: (persisted, version) => {
+        const stored = persisted as Pick<FoodStore, "places" | "votes" | "reviews"> | undefined;
+        if (version < 2 || !stored?.places) {
+          return { places: seedPlaces, votes: seedVotes, reviews: seedReviews } as unknown as FoodStore;
+        }
+        const seedTags = new Map(seedPlaces.map((place) => [place.id, place.tags]));
+        return {
+          ...stored,
+          places: stored.places.map((place) => (seedTags.has(place.id) ? { ...place, tags: seedTags.get(place.id)! } : place)),
+        } as unknown as FoodStore;
+      },
     },
   ),
 );

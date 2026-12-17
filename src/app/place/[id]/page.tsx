@@ -189,6 +189,7 @@ export default function PlaceDetailPage() {
                         onChange={() => setStars(n)}
                       />
                       <span>{n}</span>
+                      {n === 1 || n === 5 ? <small className="star-word">{n === 1 ? "kurang" : "juara"}</small> : null}
                     </label>
                   ))}
                   {stars > 0 ? (
@@ -197,6 +198,7 @@ export default function PlaceDetailPage() {
                     </span>
                   ) : null}
                 </div>
+                <p className="hint stars-scale">Nilai dihitung dari 5. Makin besar angkanya, makin enak menurutmu.</p>
                 {tried && reviewErrors.stars ? <p className="err">{reviewErrors.stars}</p> : null}
               </fieldset>
               <label className="label" htmlFor="r-text">
