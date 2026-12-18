@@ -9,7 +9,6 @@ const WORD = "M115 343Q100 343 84.5 333.5Q69 324 59.5 309.5Q50 295 50 281Q51 243
 export function Mark({ className, title }: Props) {
   return (
     <svg viewBox="0 0 32 32" className={className} {...a11y(title)}>
-      <rect width="32" height="32" fill="#f5efe3" />
       <path d={BAG} fill="#d42a26" fillRule="evenodd" />
     </svg>
   );
