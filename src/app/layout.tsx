@@ -31,7 +31,7 @@ const hand = localFont({
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'Pasar', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
   title: { default: 'Denah · Pasar', template: '%s · Pasar' },
   description: "Daftar 15 kios makan Jakarta di satu denah. Pilih mood atau jenis, lihat harganya, lalu jalan ke kios yang cocok.",
   openGraph: {
