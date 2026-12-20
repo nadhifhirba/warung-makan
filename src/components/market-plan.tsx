@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { Place, Zone } from "@/lib/store";
+import { JENIS_TAGS, TAG_META } from "@/lib/catalog";
 import { ZONES, stallCodes, zoneMembers } from "@/lib/stall";
 
 const BOXES: Record<Zone, { x: number; y: number; w: number; h: number }> = {
@@ -16,6 +17,11 @@ const BOXES: Record<Zone, { x: number; y: number; w: number; h: number }> = {
 const LABEL_H = 26;
 const PAD = 8;
 const GAP = 6;
+
+function foodOf(place: Place): string {
+  const tag = (place.tags ?? []).find((t) => (JENIS_TAGS as readonly string[]).includes(t));
+  return tag ? TAG_META[tag as keyof typeof TAG_META].label : "";
+}
 
 type Props = {
   places: Place[];
@@ -95,9 +101,14 @@ export function MarketPlan({ places, visibleIds, currentId, label }: Props) {
                     <title>{`${codes[p.id]} ${p.name}`}</title>
                     <rect className="tile-body" x={x} y={y} width={tw} height={th} />
                     <rect className="tile-awning" x={x} y={y} width={tw} height={ah} />
-                    <text className="tile-code" x={x + tw / 2} y={y + th - 10} textAnchor="middle">
+                    <text className="tile-code" x={x + tw / 2} y={y + th - (foodOf(p) ? 24 : 10)} textAnchor="middle">
                       {codes[p.id]}
                     </text>
+                    {foodOf(p) ? (
+                      <text className="tile-food" x={x + tw / 2} y={y + th - 8} textAnchor="middle" aria-hidden="true">
+                        {foodOf(p)}
+                      </text>
+                    ) : null}
                   </g>
                 </Link>
               );

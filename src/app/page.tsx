@@ -8,7 +8,7 @@ import { MarketPlan } from "@/components/market-plan";
 import { PriceTiers } from "@/components/price-tiers";
 import { JENIS_TAGS, MOODS, TAG_META, normalizeText } from "@/lib/catalog";
 import { formatCount, formatDate, formatRating } from "@/lib/format";
-import { PRICE_TIERS, placeArea, planOrder, stallCodes } from "@/lib/stall";
+import { PRICE_TIERS, placeArea, placeZone, planOrder, stallCodes } from "@/lib/stall";
 import { useFoodStore } from "@/lib/store";
 import type { Place } from "@/lib/store";
 
@@ -28,7 +28,7 @@ function toggleValue(values: string[], value: string) {
 }
 
 function Row({ place, code, votes, showDate }: { place: Place; code: string; votes: number; showDate: boolean }) {
-  const kinds = place.tags
+  const kinds = (place.tags ?? [])
     .slice(0, 2)
     .map((t) => TAG_META[t as keyof typeof TAG_META]?.label ?? t)
     .join(", ");
@@ -52,7 +52,7 @@ function Row({ place, code, votes, showDate }: { place: Place; code: string; vot
           <span className="fig-k">ulasan</span>
         </span>
         <span className="fig fig-price">
-          <PriceTiers range={place.priceRange} />
+          <PriceTiers range={place.priceRange} showLabel={false} />
           <span className="sr-only">harga per orang</span>
         </span>
         <span className="row-go">
@@ -179,6 +179,9 @@ export default function HomePage() {
                 </p>
               ) : null}
             </form>
+            <p className="hero-size">
+              {formatCount(places.length)} kios di {new Set(places.map((p) => placeZone(p))).size} wilayah
+            </p>
           </div>
           <div className="hero-plan">{plan}</div>
         </div>
