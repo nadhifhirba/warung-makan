@@ -18,7 +18,16 @@ const LABEL_H = 26;
 const PAD = 8;
 const GAP = 6;
 
+const DISHES = [
+  "Bubur", "Nasi", "Soto", "Mie", "Martabak", "Sate", "Kopi", "Seafood", "Warteg", "Bakso", "Roti", "Ayam",
+  "Gorengan", "Bebek", "Ikan", "Pecel", "Gado-gado", "Ketoprak", "Rawon", "Gudeg", "Pempek", "Siomay", "Batagor",
+  "Lontong", "Ketupat", "Bakmi", "Kwetiau", "Seblak", "Es", "Teh", "Pisang", "Tahu", "Sop", "Sup", "Iga", "Kambing",
+];
+
 function foodOf(place: Place): string {
+  const first = place.name.trim().split(/\s+/)[0] ?? "";
+  const dish = DISHES.find((d) => d.toLowerCase() === first.toLowerCase());
+  if (dish) return dish;
   const tag = (place.tags ?? []).find((t) => (JENIS_TAGS as readonly string[]).includes(t));
   return tag ? TAG_META[tag as keyof typeof TAG_META].label : "";
 }

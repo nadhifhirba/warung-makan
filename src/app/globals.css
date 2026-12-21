@@ -300,6 +300,7 @@ textarea.field {
 
 .hero-plan {
   color: var(--paper);
+  align-self: start;
 }
 .plan {
   display: block;
@@ -344,6 +345,13 @@ textarea.field {
 .tile:hover .tile-body,
 a:focus-visible .tile-body {
   fill: var(--paper);
+}
+.plan a:focus-visible {
+  outline: none;
+}
+.plan a:focus-visible .tile-body {
+  stroke: var(--red);
+  stroke-width: 4;
 }
 .tile-dim {
   opacity: 0.28;
@@ -1235,7 +1243,11 @@ a:focus-visible .tile-body {
 @media (min-width: 1180px) {
   .chips-even {
     display: grid;
-    grid-template-columns: repeat(var(--cols), max-content);
+    grid-template-columns: repeat(var(--cols), 1fr);
+    max-width: calc(var(--cols) * 156px);
+  }
+  .chips-even .chip {
+    justify-content: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
