@@ -519,7 +519,7 @@ a:focus-visible .tile-body {
 .colhead,
 .row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 72px 84px 128px 32px;
+  grid-template-columns: 72px minmax(0, 1fr) 72px 84px 156px 32px;
   column-gap: 20px;
   align-items: center;
 }
@@ -648,6 +648,20 @@ a:focus-visible .tile-body {
 }
 .price-key b {
   white-space: nowrap;
+}
+.price-key-hero {
+  margin: 16px 0 0;
+  color: var(--paper);
+}
+@media (min-width: 901px) {
+  .price-key-list {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .price-key-hero {
+    display: none;
+  }
 }
 .empty {
   padding-top: 40px;
@@ -1156,6 +1170,10 @@ a:focus-visible .tile-body {
   }
   .row > :nth-child(5) {
     grid-column: 4 / 6;
+  }
+  .price-tag {
+    font-size: 1.125rem;
+    padding: 5px 8px 4px;
   }
   .zone-label {
     font-size: 19px;

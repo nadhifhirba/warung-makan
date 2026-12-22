@@ -183,7 +183,16 @@ export default function HomePage() {
               {formatCount(places.length)} kios di {new Set(places.map((p) => placeZone(p))).size} wilayah
             </p>
           </div>
-          <div className="hero-plan">{plan}</div>
+          <div className="hero-plan">
+            {plan}
+            <p className="price-key price-key-hero">
+              {PRICE_TIERS.map((t) => (
+                <span key={t.label}>
+                  <b>{t.label}</b>&nbsp;{t.note}.{" "}
+                </span>
+              ))}
+            </p>
+          </div>
         </div>
       </section>
 
@@ -296,7 +305,7 @@ export default function HomePage() {
               <Row key={place.id} place={place} code={codes[place.id]} votes={votes[place.id] ?? 0} showDate={sortKey === "newest"} />
             ))}
           </ol>
-          <p className="price-key">
+          <p className="price-key price-key-list">
             {PRICE_TIERS.map((t) => (
               <span key={t.label}>
                 <b>{t.label}</b>&nbsp;{t.note}.{" "}

@@ -132,7 +132,7 @@ export const useFoodStore = create<FoodStore>()(
       name: "warung-makan-by-feeling",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ places: state.places, votes: state.votes, reviews: state.reviews }),
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const stored = persisted as Pick<FoodStore, "places" | "votes" | "reviews"> | undefined;
         if (version < 2 || !stored?.places) {

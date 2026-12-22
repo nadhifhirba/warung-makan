@@ -14,7 +14,7 @@ type Row = [
 ];
 
 const rows: Row[] = [
-  ["bubur-ayam-bu-ratmi", "Bubur Ayam Bu Ratmi", "Bubur halus dengan ayam suwir, cakwe, dan sambal yang bisa diatur sendiri. Ramai sampai jam sembilan pagi.", ["sarapan", "ayam", "pedas"], "Menteng", "pusat", "Jl. Kendal, Menteng, Jakarta Pusat", 2, 4.6, "2026-11-20T06:20:00.000Z"],
+  ["bubur-ayam-bu-ratmi", "Bubur Ayam Bu Ratmi", "Bubur halus dengan ayam suwir, cakwe, dan sambal yang bisa diatur sendiri. Ramai sampai jam sembilan pagi.", ["sarapan", "bubur", "pedas"], "Menteng", "pusat", "Jl. Kendal, Menteng, Jakarta Pusat", 2, 4.6, "2026-11-20T06:20:00.000Z"],
   ["nasi-uduk-mpok-isah", "Nasi Uduk Mpok Isah", "Nasi uduk dengan tempe orek, telur balado, dan bihun. Sambal kacangnya dibuat tiap subuh.", ["nasi", "sarapan"], "Gondangdia", "pusat", "Jl. Gondangdia Kecil, Menteng, Jakarta Pusat", 1, 4.4, "2026-11-22T05:40:00.000Z"],
   ["soto-betawi-pak-dulloh", "Soto Betawi Pak Dulloh", "Soto Betawi kuah santan dengan daging dan jeroan lembut. Pesan emping dan acar kalau datang siang.", ["soto", "sarapan"], "Senen", "pusat", "Jl. Kramat Raya, Senen, Jakarta Pusat", 2, 4.7, "2026-11-25T11:00:00.000Z"],
   ["mie-ayam-koh-seng", "Mie Ayam Koh Seng", "Mie kenyal dengan ayam kecap, pangsit goreng, dan kuah kaldu terpisah. Antre rapi dari jam tujuh.", ["mie", "sarapan"], "Gambir", "pusat", "Jl. Kebon Sirih Barat, Gambir, Jakarta Pusat", 2, 4.1, "2026-11-28T09:10:00.000Z"],

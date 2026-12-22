@@ -1,5 +1,6 @@
 export const FOOD_TAGS = [
   "sarapan",
+  "bubur",
   "mie",
   "sate",
   "kopi",
@@ -20,6 +21,7 @@ export type FoodTag = (typeof FOOD_TAGS)[number];
 
 export const TAG_META: Record<FoodTag, { label: string; hint: string }> = {
   sarapan: { label: "Sarapan", hint: "Buat start pagi yang santai." },
+  bubur: { label: "Bubur", hint: "Lembut, hangat, teman pagi." },
   mie: { label: "Mie", hint: "Slurpy, hangat, dan selalu aman." },
   sate: { label: "Sate", hint: "Bakar-bakaran yang bikin fokus." },
   kopi: { label: "Kopi", hint: "Teman ngetik dan ngobrol lama." },
