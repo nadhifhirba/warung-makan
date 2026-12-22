@@ -1,6 +1,6 @@
 import { priceLabel, priceTier } from "@/lib/stall";
 
-const HAND = ["< Rp 25rb", "Rp 25-50rb", "Rp 50rb +"];
+export const HAND = ["< Rp 25rb", "Rp 25-50rb", "Rp 50rb +"];
 
 export function PriceTiers({ range, showLabel = true }: { range: number; showLabel?: boolean }) {
   const on = priceTier(range);

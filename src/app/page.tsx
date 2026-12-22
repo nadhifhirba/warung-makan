@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, type CSSProperties, type FormEvent } from "r
 
 import { ArrowIcon, ChevronIcon, FilterIcon } from "@/components/icons";
 import { MarketPlan } from "@/components/market-plan";
-import { PriceTiers } from "@/components/price-tiers";
+import { HAND, PriceTiers } from "@/components/price-tiers";
 import { JENIS_TAGS, MOODS, TAG_META, normalizeText } from "@/lib/catalog";
 import { formatCount, formatDate, formatRating } from "@/lib/format";
 import { PRICE_TIERS, placeArea, placeZone, planOrder, stallCodes } from "@/lib/stall";
@@ -179,18 +179,20 @@ export default function HomePage() {
                 </p>
               ) : null}
             </form>
-            <p className="hero-size">
-              {formatCount(places.length)} kios di {new Set(places.map((p) => placeZone(p))).size} wilayah
-            </p>
           </div>
           <div className="hero-plan">
             {plan}
             <p className="price-key price-key-hero">
-              {PRICE_TIERS.map((t) => (
+              {PRICE_TIERS.map((t, i) => (
                 <span key={t.label}>
-                  <b>{t.label}</b>&nbsp;{t.note}.{" "}
+                  <b>{t.label}</b>&nbsp;{HAND[i].replace(/ /g, "\u00a0")}
+                  {i < PRICE_TIERS.length - 1 ? ", " : "."}
                 </span>
               ))}
+              {" "}Harga per orang.
+            </p>
+            <p className="hero-size">
+              {formatCount(places.length)} kios di {new Set(places.map((p) => placeZone(p))).size} wilayah
             </p>
           </div>
         </div>
@@ -306,11 +308,13 @@ export default function HomePage() {
             ))}
           </ol>
           <p className="price-key price-key-list">
-            {PRICE_TIERS.map((t) => (
+            {PRICE_TIERS.map((t, i) => (
               <span key={t.label}>
-                <b>{t.label}</b>&nbsp;{t.note}.{" "}
+                <b>{t.label}</b>&nbsp;{HAND[i].replace(/ /g, "\u00a0")}
+                {i < PRICE_TIERS.length - 1 ? ", " : "."}
               </span>
             ))}
+            {" "}Harga per orang.
           </p>
         </section>
       ) : (
