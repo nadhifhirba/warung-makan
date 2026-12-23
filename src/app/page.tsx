@@ -115,6 +115,24 @@ export default function HomePage() {
     return sorted;
   }, [places, votes, query, tooLong, activeMoods, activeTags, sortKey]);
 
+  const moodFoods = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const m of MOODS) {
+      const counts = new Map<string, number>();
+      for (const p of places) {
+        if (!p.tags?.includes(m.tag)) continue;
+        for (const t of p.tags) if ((JENIS_TAGS as readonly string[]).includes(t)) counts.set(t, (counts.get(t) ?? 0) + 1);
+      }
+      const top = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || JENIS_TAGS.indexOf(a[0] as never) - JENIS_TAGS.indexOf(b[0] as never))
+        .slice(0, 3)
+        .map(([t]) => TAG_META[t as keyof typeof TAG_META].label.toLowerCase());
+      out[m.tag] = top.length ? top.join(", ").replace(/^./, (c) => c.toUpperCase()) : "Belum ada kios";
+    }
+    return out;
+  }, [places]);
+  const zoneCount = useMemo(() => new Set(places.map((p) => placeZone(p))).size, [places]);
+
   const visibleIds = useMemo(() => new Set(results.map((p) => p.id)), [results]);
   const filtering = query.trim() !== "" || activeMoods.length > 0 || activeTags.length > 0;
 
@@ -124,11 +142,11 @@ export default function HomePage() {
   const emptyCopy = tooLong
     ? "Pencarian terlalu panjang."
     : hasQuery && hasChips
-      ? `“${shownQuery}” tidak ada di mood atau jenis yang dipilih. Hapus salah satu penyaring atau ganti kata.`
+      ? `“${shownQuery}” tidak ada di rasa atau jenis yang dipilih. Hapus salah satu penyaring atau ganti kata.`
       : hasQuery
         ? `Tidak ada kios atau jenis makanan bernama “${shownQuery}”. Coba kata lain, misalnya soto, sate, atau kopi.`
         : hasChips
-          ? "Tidak ada kios dengan semua mood dan jenis yang dipilih. Coba kurangi pilihan."
+          ? "Tidak ada kios dengan semua rasa dan jenis yang dipilih. Coba kurangi pilihan."
           : "Belum ada kios di denah.";
 
   const clearFilters = () => {
@@ -137,9 +155,11 @@ export default function HomePage() {
     setActiveTags([]);
   };
 
+  const toList = () => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   const onSearch = (event: FormEvent) => {
     event.preventDefault();
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    toList();
   };
 
   const plan = <MarketPlan places={places} visibleIds={filtering ? visibleIds : undefined} label="Denah pasar: kios dikelompokkan per wilayah Jakarta" />;
@@ -147,16 +167,60 @@ export default function HomePage() {
   return (
     <div>
       <section className="field-hero" aria-labelledby="home-title">
-        <div className="shell hero-grid">
-          <div className="hero-main">
-            <h1 id="home-title" className="display hero-title">
-              <span className="hand-red">Lapar?</span>
-              <br />
-              Keliling pasar dulu.
-            </h1>
+        <div className="shell hero-mood">
+          <h1 id="home-title" className="display hero-title">
+            <span className="hand-red">Lapar?</span>
+            <br />
+            Lagi pengen apa?
+          </h1>
+          <div className="moods" role="group" aria-label="Lagi pengen">
+            {MOODS.map((m, i) => {
+              const n = countOf(m.tag);
+              const on = activeMoods.includes(m.tag);
+              return (
+                <button
+                  key={m.tag}
+                  type="button"
+                  className="mood"
+                  style={{ "--i": i } as CSSProperties}
+                  onClick={() => setActiveMoods((prev) => toggleValue(prev, m.tag))}
+                  aria-pressed={on}
+                  disabled={n === 0 && !on}
+                >
+                  <span className="mood-awning" aria-hidden="true" />
+                  <span className="mood-label">{m.label}</span>
+                  <span className="mood-foods">{moodFoods[m.tag]}</span>
+                  <span className="mood-count">
+                    {n === 0 ? "0 kios" : `${formatCount(n)} kios`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="hero-foot">
+            <div className="mood-result">
+              <p className="mood-result-text" aria-live="polite">
+                {activeMoods.length === 0
+                  ? `${formatCount(places.length)} kios di ${zoneCount} wilayah. Pilih satu rasa atau lebih.`
+                  : results.length === 0
+                    ? "Belum ada kios yang cocok."
+                    : `${formatCount(results.length)} kios cocok dengan ${activeMoods.length === 1 ? "rasa" : "rasa-rasa"} ini.`}
+              </p>
+              {activeMoods.length > 0 ? (
+                <div className="mood-actions">
+                  <button type="button" className="btn btn-primary" onClick={toList}>
+                    Lihat {formatCount(results.length)} kios
+                    <ChevronIcon />
+                  </button>
+                  <button type="button" className="btn btn-on-dark" onClick={() => setActiveMoods([])}>
+                    Ganti rasa
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <form className="search" role="search" onSubmit={onSearch}>
               <label htmlFor="place-search" className="label label-on-dark">
-                Cari kios atau jenis makanan
+                Atau ketik nama kios atau makanan
               </label>
               <div className="search-row">
                 <input
@@ -180,21 +244,6 @@ export default function HomePage() {
               ) : null}
             </form>
           </div>
-          <div className="hero-plan">
-            {plan}
-            <p className="price-key price-key-hero">
-              {PRICE_TIERS.map((t, i) => (
-                <span key={t.label}>
-                  <b>{t.label}</b>&nbsp;{HAND[i].replace(/ /g, "\u00a0")}
-                  {i < PRICE_TIERS.length - 1 ? ", " : "."}
-                </span>
-              ))}
-              {" "}Harga per orang.
-            </p>
-            <p className="hero-size">
-              {formatCount(places.length)} kios di {new Set(places.map((p) => placeZone(p))).size} wilayah
-            </p>
-          </div>
         </div>
       </section>
 
@@ -208,29 +257,12 @@ export default function HomePage() {
         >
           <FilterIcon />
           <span className="filter-toggle-text">
-            {panelOpen ? "Tutup penyaring" : "Saring mood dan jenis"}
-            {activeMoods.length + activeTags.length > 0 ? ` (${activeMoods.length + activeTags.length} dipilih)` : ""}
+            {panelOpen ? "Tutup penyaring" : "Saring jenis makanan"}
+            {activeTags.length > 0 ? ` (${activeTags.length} dipilih)` : ""}
           </span>
           <ChevronIcon up={panelOpen} />
         </button>
         <div id="filter-panel" className={panelOpen ? "filter-panel is-open" : "filter-panel"}>
-        <div className="filter-row">
-          <h2 className="filter-title">Lagi pengen</h2>
-          <div className="chips">
-            {MOODS.map((m) => (
-              <button
-                key={m.tag}
-                type="button"
-                className="chip"
-                onClick={() => setActiveMoods((prev) => toggleValue(prev, m.tag))}
-                aria-pressed={activeMoods.includes(m.tag)}
-              >
-                {m.label}
-                <span className="chip-count"> ({countOf(m.tag)})</span>
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="filter-row">
           <h2 className="filter-title">Jenis</h2>
           <div className="chips chips-even" style={{ "--cols": Math.ceil(jenisByCount.length / 2) } as CSSProperties}>
@@ -248,12 +280,12 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-        {hasChips ? (
+        {activeTags.length > 0 ? (
           <div className="filter-live">
             <button
               type="button"
               className="btn filter-live-go"
-              onClick={() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              onClick={toList}
             >
               Lihat daftar
               <ChevronIcon />
@@ -274,6 +306,10 @@ export default function HomePage() {
               Hapus filter
             </button>
           ) : null}
+          <a href="#denah" className="btn btn-to-plan">
+            Lihat di denah
+            <ChevronIcon />
+          </a>
         </div>
         <div className="sorts" role="group" aria-label="Urutkan daftar">
           <span className="sorts-k">Urutkan</span>
@@ -307,7 +343,7 @@ export default function HomePage() {
               <Row key={place.id} place={place} code={codes[place.id]} votes={votes[place.id] ?? 0} showDate={sortKey === "newest"} />
             ))}
           </ol>
-          <p className="price-key price-key-list">
+          <p className="price-key">
             {PRICE_TIERS.map((t, i) => (
               <span key={t.label}>
                 <b>{t.label}</b>&nbsp;{HAND[i].replace(/ /g, "\u00a0")}
@@ -329,6 +365,20 @@ export default function HomePage() {
         </section>
       )}
 
+      <section id="denah" className="field-plan" aria-labelledby="plan-title">
+        <div className="shell plan-grid">
+          <div className="plan-head">
+            <h2 id="plan-title" className="display plan-title">
+              Denah pasar
+            </h2>
+            <p className="plan-sub">
+              {formatCount(places.length)} kios di {zoneCount} wilayah Jakarta.{" "}
+              {filtering ? `Yang terang: ${formatCount(results.length)} kios yang cocok.` : "Ketuk kios untuk melihat isinya."}
+            </p>
+          </div>
+          <div className="hero-plan">{plan}</div>
+        </div>
+      </section>
     </div>
   );
 }

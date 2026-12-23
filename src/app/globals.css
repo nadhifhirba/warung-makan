@@ -58,7 +58,7 @@ a {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
 }
-main > div > section:not(.field-hero) :focus-visible,
+main > div > section:not(.field-hero):not(.field-plan) :focus-visible,
 .rows :focus-visible {
   outline-color: var(--red);
 }
@@ -1471,5 +1471,211 @@ body {
     margin-top: auto;
     padding-top: 8px;
     line-height: 1.2;
+  }
+}
+
+/* R26: mood picker is the hero, the denah moves below the list */
+.hero-mood {
+  display: grid;
+  gap: clamp(22px, 3vw, 36px);
+}
+.hero-mood .hero-title {
+  font-size: clamp(2.5rem, 4.8vw, 4.5rem);
+}
+.moods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.mood {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 220px;
+  padding: 36px 22px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--kardus);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  rotate: -0.6deg;
+  transition: background 0.15s, translate 0.15s;
+}
+.mood:nth-child(even) {
+  rotate: 0.5deg;
+}
+.mood-awning {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14px;
+  background: var(--red);
+}
+.mood-label {
+  font-family: var(--hand);
+  font-size: clamp(1.75rem, 2.5vw, 2.375rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.mood-foods {
+  color: var(--ink-soft);
+  font-size: var(--step-m);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mood-count {
+  margin-top: auto;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.mood:hover {
+  background: var(--kardus-lt);
+  translate: 0 -2px;
+}
+.mood:active {
+  translate: 0 1px;
+}
+.mood[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 4px var(--red);
+}
+.mood[aria-pressed="true"] .mood-count::before {
+  content: "\2713\00a0";
+  color: var(--red-deep);
+}
+.mood:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+.mood:disabled {
+  background: var(--bar-line);
+  color: var(--on-dark-soft);
+  cursor: not-allowed;
+  translate: none;
+}
+.mood:disabled .mood-foods {
+  color: var(--on-dark-soft);
+}
+.hero-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 520px);
+  gap: 24px 48px;
+  align-items: end;
+}
+.mood-result-text {
+  margin: 0;
+  color: var(--paper);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mood-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.mood-actions .btn {
+  gap: 6px;
+}
+.btn-on-dark {
+  background: transparent;
+  color: var(--paper);
+  border-color: var(--paper);
+}
+.btn-on-dark:hover {
+  background: var(--bar-line);
+}
+.hero-foot .label-on-dark {
+  color: var(--on-dark-soft);
+  font-size: var(--step-0);
+}
+.hero-foot .field-big,
+.hero-foot .btn-big {
+  min-height: 52px;
+}
+.btn-to-plan {
+  gap: 6px;
+}
+
+.field-plan {
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 64px);
+}
+.field-plan::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: var(--red);
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.55fr) minmax(0, 1.45fr);
+  gap: 24px 64px;
+  align-items: start;
+}
+.plan-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+}
+.plan-sub {
+  margin: 12px 0 0;
+  max-width: 34ch;
+  color: var(--on-dark-soft);
+  font-size: var(--step-0);
+}
+.field-plan .hero-plan {
+  max-width: 760px;
+}
+.field-plan :focus-visible {
+  outline-color: var(--yellow);
+}
+
+@media (max-width: 1100px) {
+  .moods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mood {
+    min-height: 168px;
+  }
+}
+@media (max-width: 900px) {
+  .hero-foot,
+  .plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .moods {
+    gap: 12px;
+  }
+  .mood {
+    min-height: 156px;
+    padding: 28px 14px 14px;
+    gap: 8px;
+  }
+  .mood-label {
+    font-size: 1.5rem;
+  }
+  .hero-mood .hero-title {
+    font-size: 2.375rem;
+  }
+  .mood-foods {
+    font-size: 0.875rem;
+  }
+  .mood-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood,
+  .mood:hover {
+    translate: none;
   }
 }
